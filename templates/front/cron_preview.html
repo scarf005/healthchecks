@@ -15,7 +15,7 @@
     {% for d in dates %}
     <tr>
         {% timezone tz %}
-        <td>{{ d|date:"M j, H:i" }}</td>
+        <td>{{ d|date:"Y-m-d H:i" }}</td>
         {% endtimezone %}
         <td>{{ d|naturaltime }}</td>
         <td class="hidden-xs">{{ d|date:"c" }}</td>

@@ -1,7 +1,6 @@
 class DateFormatter {
     constructor(tz) {
         this.yearFmt = null;
-        this.dateFmt = null;
         this.dateYearFmt = null;
         this.timeFmt = null;
         this.timestampFmt = null;
@@ -13,38 +12,33 @@ class DateFormatter {
 
     setTimezone(tz) {
         // 2025
-        this.yearFmt = new Intl.DateTimeFormat("en-US", {
+        this.yearFmt = new Intl.DateTimeFormat("sv-SE", {
             year: "numeric",
             timeZone: tz
         });
 
-        // Jan 15
-        this.dateFmt = new Intl.DateTimeFormat("en-US", {
-            month: "short",
-            day: "numeric",
-            timeZone: tz
-        });
-
-        // Jan 15, 2025
-        this.dateYearFmt = new Intl.DateTimeFormat("en-US", {
-            dateStyle: "medium",
+        // 2025-01-15 (use "sv-SE" to get ISO 8601 dates)
+        this.dateYearFmt = new Intl.DateTimeFormat("sv-SE", {
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
             timeZone: tz
         });
 
         // 12:34
-        this.timeFmt = new Intl.DateTimeFormat("en-GB", {
-            timeStyle: "short",
+        this.timeFmt = new Intl.DateTimeFormat("sv-SE", {
+            hour: "2-digit",
+            minute: "2-digit",
             timeZone: tz
         });
 
-        // Wed, 15 Jan 2025, 12:34 EET
-        this.timestampFmt = new Intl.DateTimeFormat("en-GB", {
-            weekday: "short",
-            day: "numeric",
-            month: "short",
+        // 2025-01-15 12:34 EET
+        this.timestampFmt = new Intl.DateTimeFormat("sv-SE", {
             year: "numeric",
-            hour: "numeric",
-            minute: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
             timeZoneName: "short",
             timeZone: tz
         });
@@ -58,21 +52,22 @@ class DateFormatter {
         return this.timeFmt.format(dt);
     }
 
-    // "Jan 15" or "Jan 15, 2025"
+    // "01-15" or "2025-01-15"
     formatDate(dt, requireYear) {
+        var date = this.dateYearFmt.format(dt);
         if (requireYear || this.yearFmt.format(dt) != this.currentYear) {
-            return this.dateYearFmt.format(dt);
+            return date;
         }
 
-        return this.dateFmt.format(dt);
+        return date.slice(5);
     }
 
-    // "Jan 15, 12:34" or "Jan 15, 2025, 12:34"
+    // "01-15 12:34" or "2025-01-15 12:34"
     formatDateTime(dt) {
-        return this.formatDate(dt) + ", " + this.formatTime(dt);
+        return this.formatDate(dt) + " " + this.formatTime(dt);
     }
 
-    // "Wed, 15 Jan 2025, 12:34 EET"
+    // "2025-01-15 12:34 EET"
     formatTimestamp(dt) {
         return this.timestampFmt.format(dt);
     }
