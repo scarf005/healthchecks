@@ -109,12 +109,12 @@
             </ul>
             <div class="tab-content">
                 <div id="email-body-raw" class="tab-pane">
-                    <pre>{{ body }}</pre>
+                    <pre>{{ body|ansi }}</pre>
                 </div>
 
                 {% if plain %}
                 <div id="email-body-plain" class="tab-pane{% if active == 'plain' %} active{% endif %}">
-                    <pre>{{ plain }}</pre>
+                    <pre>{{ plain|ansi }}</pre>
                 </div>
                 {% endif %}
 
@@ -125,7 +125,7 @@
                 {% endif %}
             </div>
             {% else %}
-            <pre>{{ body }}</pre>
+            <pre>{{ body|ansi }}</pre>
             {% endif %}
             <p class="download">
                 <a href="{% url 'hc-ping-body' check.code ping.n %}">Download Original</a>

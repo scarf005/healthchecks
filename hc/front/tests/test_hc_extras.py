@@ -7,6 +7,7 @@ from urllib.parse import urlparse
 from django.test.utils import override_settings
 
 from hc.front.templatetags.hc_extras import (
+    ansi,
     absolute_site_logo_url,
     hc_duration,
     mask_key,
@@ -111,3 +112,22 @@ class ObfuscatedSupportEmailTestCase(TestCase):
     @override_settings(SUPPORT_EMAIL=None)
     def test_it_handles_none(self) -> None:
         self.assertEqual(obfuscated_support_email(), "")
+
+
+class AnsiTestCase(TestCase):
+    def test_it_renders_colors(self) -> None:
+        self.assertEqual(
+            ansi("\x1b[1m\x1b[31merror\x1b[0m: x"),
+            '<span style="color:#c00;font-weight:bold">error</span>: x',
+        )
+
+    def test_it_renders_256_and_truecolor(self) -> None:
+        self.assertEqual(
+            ansi("\x1b[38;5;245ma\x1b[48;2;1;2;3mb"),
+            '<span style="color:rgb(138,138,138)">a</span>'
+            '<span style="color:rgb(138,138,138);background:rgb(1,2,3)">b</span>',
+        )
+
+    def test_it_escapes_html_and_drops_other_sequences(self) -> None:
+        r = ansi("\x1b[2K<b>\x1b[32m<i>")
+        self.assertEqual(r, '&lt;b&gt;<span style="color:#0a0">&lt;i&gt;</span>')

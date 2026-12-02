@@ -335,3 +335,107 @@ def decode(v: bytes) -> str:
 @register.filter
 def uppercase_if_down(s: str) -> str:
     return "DOWN" if s == "down" else s
+
+
+_ANSI_RE = re.compile(r"\x1b\[([0-9;:]*)m|\x1b\[[0-9;?]*[A-Za-z]")
+_ANSI_BASIC = ["#000", "#c00", "#0a0", "#a50", "#00c", "#a0a", "#0aa", "#aaa"]
+_ANSI_KEYS = ("fg", "bg", "bold", "dim", "italic", "underline")
+_ANSI_BRIGHT = ["#555", "#f55", "#5f5", "#ff5", "#55f", "#f5f", "#5ff", "#fff"]
+
+
+def _ansi_256(n: int) -> str | None:
+    if n < 8:
+        return _ANSI_BASIC[n]
+    if n < 16:
+        return _ANSI_BRIGHT[n - 8]
+    if n < 232:
+        r, g, b = ((n - 16) // m % 6 * 51 for m in (36, 6, 1))
+        return f"rgb({r},{g},{b})"
+    if n < 256:
+        v = 8 + (n - 232) * 10
+        return f"rgb({v},{v},{v})"
+    return None
+
+
+def _ansi_style(state: dict[str, str | None]) -> str:
+    parts = []
+    if state["fg"]:
+        parts.append(f"color:{state['fg']}")
+    if state["bg"]:
+        parts.append(f"background:{state['bg']}")
+    if state["bold"]:
+        parts.append("font-weight:bold")
+    if state["dim"]:
+        parts.append("opacity:.6")
+    if state["italic"]:
+        parts.append("font-style:italic")
+    if state["underline"]:
+        parts.append("text-decoration:underline")
+    return ";".join(parts)
+
+
+def _ansi_apply(state: dict[str, str | None], codes: list[int]) -> None:
+    i = 0
+    while i < len(codes):
+        c = codes[i]
+        i += 1
+        if c == 0:
+            state.update(dict.fromkeys(_ANSI_KEYS))
+        elif c in (1, 2, 3, 4):
+            state[_ANSI_KEYS[c + 1]] = "1"
+        elif c == 22:
+            state.update(bold=None, dim=None)
+        elif c == 23:
+            state["italic"] = None
+        elif c == 24:
+            state["underline"] = None
+        elif 30 <= c <= 37:
+            state["fg"] = _ANSI_BASIC[c - 30]
+        elif 90 <= c <= 97:
+            state["fg"] = _ANSI_BRIGHT[c - 90]
+        elif 40 <= c <= 47:
+            state["bg"] = _ANSI_BASIC[c - 40]
+        elif 100 <= c <= 107:
+            state["bg"] = _ANSI_BRIGHT[c - 100]
+        elif c == 39:
+            state["fg"] = None
+        elif c == 49:
+            state["bg"] = None
+        elif c in (38, 48) and i < len(codes):
+            key = "fg" if c == 38 else "bg"
+            mode = codes[i]
+            if mode == 5 and i + 1 < len(codes):
+                state[key] = _ansi_256(codes[i + 1])
+                i += 2
+            elif mode == 2 and i + 3 < len(codes):
+                r, g, b = (min(v, 255) for v in codes[i + 1 : i + 4])
+                state[key] = f"rgb({r},{g},{b})"
+                i += 4
+            else:
+                break
+
+
+@register.filter
+def ansi(text: str) -> SafeString:
+    """Escape text and render its ANSI SGR color sequences as styled spans."""
+
+    state: dict[str, str | None] = dict.fromkeys(_ANSI_KEYS)
+    out = []
+
+    def emit(chunk: str) -> None:
+        style = _ansi_style(state)
+        if style and chunk:
+            out.append(format_html('<span style="{}">{}</span>', style, chunk))
+        else:
+            out.append(escape(chunk))
+
+    pos = 0
+    for m in _ANSI_RE.finditer(text):
+        emit(text[pos : m.start()])
+        pos = m.end()
+        if m.group(1) is not None:
+            params = re.split(r"[;:]", m.group(1))
+            _ansi_apply(state, [int(p) if p.isdigit() else 0 for p in params])
+
+    emit(text[pos:])
+    return mark_safe("".join(out))
