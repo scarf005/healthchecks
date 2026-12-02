@@ -59,7 +59,7 @@ class CronPreviewTestCase(BaseTestCase):
     def test_it_handles_feb_29(self) -> None:
         payload = {"schedule": "0 0 29 2 *", "tz": "UTC"}
         r = self.client.post(self.url, payload)
-        self.assertContains(r, "-02-29 ")
+        self.assertContains(r, "Feb 29")
 
     def test_it_handles_no_matches(self) -> None:
         payload = {"schedule": "0 0 */100 * MON#2", "tz": "UTC"}

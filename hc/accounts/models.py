@@ -108,6 +108,8 @@ class Profile(models.Model):
     last_active_date = models.DateTimeField(null=True, blank=True)
     tz = models.CharField(max_length=36, default="UTC")
     theme = models.CharField(max_length=10, null=True, blank=True)
+    # "default" (Jan 15, 2025) or "iso" (2025-01-15)
+    date_format = models.CharField(max_length=10, default="default")
 
     totp = models.CharField(max_length=32, null=True, blank=True)
     totp_created = models.DateTimeField(null=True, blank=True)

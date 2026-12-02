@@ -156,9 +156,9 @@ class DetailsTestCase(BaseTestCase):
 
         self.client.login(username="alice@example.org", password="password")
         r = self.client.get(self.url)
-        self.assertContains(r, "2020-02")
-        self.assertContains(r, "2020-01")
-        self.assertContains(r, "2019-12")
+        self.assertContains(r, "Feb. 2020")
+        self.assertContains(r, "Jan. 2020")
+        self.assertContains(r, "Dec. 2019")
 
         # The summary for Jan. 2020 should be "1 downtime, 1 hour total"
         self.assertContains(r, "1 downtime, 1 h 0 min total")
@@ -200,10 +200,10 @@ class DetailsTestCase(BaseTestCase):
         self.client.login(username="alice@example.org", password="password")
         r = self.client.get(self.url)
         # It is not February yet in America/New_York:
-        self.assertNotContains(r, "2020-02")
-        self.assertContains(r, "2020-01")
-        self.assertContains(r, "2019-12")
-        self.assertContains(r, "2019-11")
+        self.assertNotContains(r, "Feb. 2020")
+        self.assertContains(r, "Jan. 2020")
+        self.assertContains(r, "Dec. 2019")
+        self.assertContains(r, "Nov. 2019")
 
     @time_machine.travel("2020-01-31 23:00:00+00:00")
     def test_downtime_summary_handles_negative_utc_offset(self) -> None:
@@ -216,9 +216,9 @@ class DetailsTestCase(BaseTestCase):
         self.client.login(username="alice@example.org", password="password")
         r = self.client.get(self.url)
         # It is February already in Europe/Riga:
-        self.assertContains(r, "2020-02")
-        self.assertContains(r, "2020-01")
-        self.assertContains(r, "2019-12")
+        self.assertContains(r, "Feb. 2020")
+        self.assertContains(r, "Jan. 2020")
+        self.assertContains(r, "Dec. 2019")
 
     @time_machine.travel("2020-02-01 00:00+00:00")
     def test_it_handles_months_when_check_did_not_exist(self) -> None:
@@ -227,9 +227,9 @@ class DetailsTestCase(BaseTestCase):
 
         self.client.login(username="alice@example.org", password="password")
         r = self.client.get(self.url)
-        self.assertContains(r, "2020-02")
-        self.assertContains(r, "2020-01")
-        self.assertContains(r, "2019-12")
+        self.assertContains(r, "Feb. 2020")
+        self.assertContains(r, "Jan. 2020")
+        self.assertContains(r, "Dec. 2019")
 
         # The summary for Dec. 2019 should be "–"
         self.assertContains(r, "<td>–</td>", html=True)

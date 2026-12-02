@@ -96,6 +96,19 @@
             </div>
             {% endif %}
         </div>
+
+        <div class="panel panel-default">
+            <div class="panel-body settings-block">
+                <form method="post">
+                    {% csrf_token %}
+                    <h2>Date Format</h2>
+                    <select id="date-format" name="date_format" class="form-control">
+                        <option value="default"{% if profile.date_format == "default" %} selected{% endif %}>Jan 15, 2025, 12:34</option>
+                        <option value="iso"{% if profile.date_format == "iso" %} selected{% endif %}>2025-01-15 12:34 (ISO 8601)</option>
+                    </select>
+                </form>
+            </div>
+        </div>
     </div>
 </div>
 {% endblock %}

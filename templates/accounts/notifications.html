@@ -109,7 +109,7 @@
                             {% timezone profile.tz %}
                                 <br />
                                 Next {{ profile.reports }} report date is
-                                {{ profile.next_report_date|date:"Y-m-d" }}.
+                                {% hc_date profile.next_report_date "longdate" %}.
                             {% endtimezone 0%}
                         {% endif %}
                     </p>

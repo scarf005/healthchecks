@@ -1,4 +1,4 @@
-{% load humanize tz %}
+{% load hc_extras humanize tz %}
 
 {% if form.schedule.errors %}
 <p id="invalid-arguments">
@@ -15,7 +15,7 @@
     {% for d in dates %}
     <tr>
         {% timezone tz %}
-        <td>{{ d|date:"Y-m-d H:i" }}</td>
+        <td>{% hc_date d "datetime" %}</td>
         {% endtimezone %}
         <td>{{ d|naturaltime }}</td>
         <td class="hidden-xs">{{ d|date:"c" }}</td>

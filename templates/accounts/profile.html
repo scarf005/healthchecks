@@ -89,7 +89,7 @@
                             <td>
                                 {{ credential.name|default:"unnamed" }}
                                 <span class="text-muted">
-                                – registered on {{ credential.created|date:"Y-m-d" }}
+                                – registered on {% hc_date credential.created "date" %}
                                 </span>
                             </td>
                             <td class="text-right">
@@ -112,7 +112,7 @@
                             <td>
                                 Enabled
                                 <span class="text-muted">
-                                – configured on {{ profile.totp_created|date:"Y-m-d" }}
+                                – configured on {% hc_date profile.totp_created "date" %}
                                 </span>
                             </td>
                             <td class="text-right">

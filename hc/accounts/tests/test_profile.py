@@ -116,7 +116,7 @@ class ProfileTestCase(BaseTestCase):
 
         r = self.client.get("/accounts/profile/")
         self.assertContains(r, "Enabled")
-        self.assertContains(r, "configured on 2020-01-01")
+        self.assertContains(r, "configured on Jan 1, 2020")
         self.assertNotContains(r, "Set Up Authenticator App")
 
         # It should show a warning about TOTP being the only second factor

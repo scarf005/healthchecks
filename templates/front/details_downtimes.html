@@ -3,7 +3,7 @@
 <table id="downtimes" class="table">
     {% for d in downtimes %}
     <tr>
-        <th>{{ d.boundary|date:"Y-m"}}</th>
+        <th>{% hc_date d.boundary "month" %}</th>
         <td>
             {% if d.no_data %}
                 –

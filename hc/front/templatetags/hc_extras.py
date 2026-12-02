@@ -9,10 +9,11 @@ from uuid import UUID
 from django import template
 from django.conf import settings
 from django.http import HttpRequest
+from django.template.defaultfilters import date as date_filter
 from django.templatetags.static import static
 from django.utils.html import escape, format_html
 from django.utils.safestring import SafeString, mark_safe
-from django.utils.timezone import now
+from django.utils.timezone import now, template_localtime
 
 from hc.lib.date import (
     format_approx_duration,
@@ -439,3 +440,30 @@ def ansi(text: str) -> SafeString:
 
     emit(text[pos:])
     return mark_safe("".join(out))
+
+
+_DATE_FORMATS = {
+    "default": {
+        "date": "M j, Y",
+        "longdate": "F j, Y",
+        "month": "N Y",
+        "datetime": "M j, H:i",
+    },
+    "iso": {
+        "date": "Y-m-d",
+        "longdate": "Y-m-d",
+        "month": "Y-m",
+        "datetime": "Y-m-d H:i",
+    },
+}
+
+
+@register.simple_tag(takes_context=True)
+def hc_date(context: Any, value: datetime, kind: str) -> str:
+    """Format a date in the user's preferred format: date, longdate, month or datetime."""
+
+    profile = getattr(context.get("request"), "profile", None)
+    fmt = _DATE_FORMATS.get(
+        getattr(profile, "date_format", ""), _DATE_FORMATS["default"]
+    )
+    return date_filter(template_localtime(value), fmt[kind])

@@ -934,9 +934,11 @@ def appearance(request: AuthenticatedHttpRequest) -> HttpResponse:
     }
 
     if request.method == "POST":
-        theme = request.POST.get("theme", "")
-        if theme in ("", "dark", "system"):
+        theme = request.POST.get("theme", profile.theme or "")
+        date_format = request.POST.get("date_format", profile.date_format)
+        if theme in ("", "dark", "system") and date_format in ("default", "iso"):
             profile.theme = theme
+            profile.date_format = date_format
             profile.save()
             ctx["status"] = "info"
 
