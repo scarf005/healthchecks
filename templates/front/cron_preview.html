@@ -1,17 +1,18 @@
-{% load hc_extras humanize tz %}
+{% load hc_extras humanize tz i18n %}
 
 {% if form.schedule.errors %}
 <p id="invalid-arguments">
-    Invalid cron expression. <br />
-    Please check the <a href="{% url 'hc-docs-cron' %}">supported cron syntax features</a>.
+    {% translate "Invalid cron expression." %} <br />
+    {% url 'hc-docs-cron' as docs_url %}
+    {% blocktranslate trimmed %}Please check the <a href="{{ docs_url }}">supported cron syntax features</a>.{% endblocktranslate %}
 
 </p>
 {% elif form.tz.errors %}
-<p id="invalid-arguments">Invalid timezone.</p>
+<p id="invalid-arguments">{% translate "Invalid timezone." %}</p>
 {% else %}
 {% if desc %}<div id="cron-description">“{{ desc }}”</div>{% endif %}
 <table id="cron-preview-table" class="table">
-    <tr><th id="cron-preview-title" colspan="3">Expected Ping Dates</th></tr>
+    <tr><th id="cron-preview-title" colspan="3">{% translate "Expected Ping Dates" %}</th></tr>
     {% for d in dates %}
     <tr>
         {% timezone tz %}

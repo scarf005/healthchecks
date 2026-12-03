@@ -1,4 +1,4 @@
-{% load hc_extras %}
+{% load hc_extras i18n %}
 
 <div id="filtering-rules-modal" class="modal">
     <div class="modal-dialog">
@@ -9,8 +9,8 @@
             {% csrf_token %}
             <div class="modal-content">
                 <div class="modal-body">
-                    <h2>Allowed HTTP Request Methods</h2>
-                    <p>Accept and process HTTP ping requests if the request method is</p>
+                    <h2>{% translate "Allowed HTTP Request Methods" %}</h2>
+                    <p>{% translate "Accept and process HTTP ping requests if the request method is" %}</p>
                     <label class="radio-container">
                         <input
                             type="radio"
@@ -27,10 +27,12 @@
                             value="POST"
                             {% if check.methods == "POST" %} checked {% endif %}>
                         <span class="radiomark"></span>
-                        Only POST
+                        {% translate "Only POST" %}
                         <span class="help-block">
-                            May help if bots (email content scanners, link preview
-                            loaders) make GET requests to the ping URL.
+                            {% blocktranslate trimmed %}
+                                May help if bots (email content scanners, link preview
+                                loaders) make GET requests to the ping URL.
+                            {% endblocktranslate %}
                         </span>
                     </label>
                 </div>
@@ -38,9 +40,11 @@
                 <hr>
 
                 <div class="modal-body">
-                    <h2>Content Filtering</h2>
-                    <p>Classify pings as start, success, or failure signals by
-                       matching keywords (case-sensitive) in</p>
+                    <h2>{% translate "Content Filtering" %}</h2>
+                    <p>{% blocktranslate trimmed %}
+                        Classify pings as start, success, or failure signals by
+                        matching keywords (case-sensitive) in
+                    {% endblocktranslate %}</p>
                     <label class="checkbox-container">
                         <input
                             type="checkbox"
@@ -48,7 +52,7 @@
                             name="filter_http_body"
                             {% if check.filter_http_body %}checked{% endif %} />
                         <span class="checkmark"></span>
-                        Request body of HTTP requests
+                        {% translate "Request body of HTTP requests" %}
                     </label>
 
                     <label class="checkbox-container">
@@ -58,7 +62,7 @@
                             name="filter_subject"
                             {% if check.filter_subject %}checked{% endif %} />
                         <span class="checkmark"></span>
-                        Subject line of email messages
+                        {% translate "Subject line of email messages" %}
                     </label>
 
                     <label class="checkbox-container">
@@ -68,12 +72,12 @@
                             name="filter_body"
                             {% if check.filter_body %}checked{% endif %} />
                         <span class="checkmark"></span>
-                        Message body of email messages
+                        {% translate "Message body of email messages" %}
                     </label>
 
                     <div class="form-group">
                         <label for="start_kw" class="col-sm-4 control-label">
-                            Start keywords
+                            {% translate "Start keywords" %}
                         </label>
                         <div class="col-sm-7">
                             <input
@@ -88,7 +92,7 @@
                     </div>
                     <div class="form-group">
                         <label for="success_kw" class="col-sm-4 control-label">
-                            Success keywords
+                            {% translate "Success keywords" %}
                         </label>
                         <div class="col-sm-7">
                             <input
@@ -103,7 +107,7 @@
                     </div>
                     <div class="form-group">
                         <label for="failure_kw" class="col-sm-4 control-label">
-                            Failure keywords
+                            {% translate "Failure keywords" %}
                         </label>
                         <div class="col-sm-7">
                             <input
@@ -115,16 +119,19 @@
                                 {% if not check.filter_any %}disabled{% endif %}
                                 class="form-control filter-kw" />
                             <span class="help-block">
-                                Comma-separated list of keywords. If
-                                any keyword is found, classify the ping as a
-                                start / success / failure signal. <a href="{% url 'hc-serve-doc' 'configuring_checks' %}#filtering-rules">(Docs)</a>
+                                {% url 'hc-serve-doc' 'configuring_checks' as docs_url %}
+                                {% blocktranslate trimmed %}
+                                    Comma-separated list of keywords. If
+                                    any keyword is found, classify the ping as a
+                                    start / success / failure signal. <a href="{{ docs_url }}#filtering-rules">(Docs)</a>
+                                {% endblocktranslate %}
                             </span>
                         </div>
                     </div>
 
                     <div class="form-group">
                         <label class="col-sm-4 control-label">
-                            If no keywords match
+                            {% translate "If no keywords match" %}
                         </label>
                         <div class="col-sm-7">
                             <label class="radio-container">
@@ -136,7 +143,7 @@
                                     {% if not check.filter_any %}disabled{% endif %}
                                     {% if not check.filter_default_fail %}checked{% endif %}>
                                 <span class="radiomark"></span>
-                                Ignore the ping
+                                {% translate "Ignore the ping" %}
                             </label>
                             <label class="radio-container">
                                 <input
@@ -147,7 +154,7 @@
                                     {% if not check.filter_any %}disabled{% endif %}
                                     {% if check.filter_default_fail %}checked{% endif %}>
                                 <span class="radiomark"></span>
-                                Classify the ping as failure
+                                {% translate "Classify the ping as failure" %}
                             </label>
                         </div>
                     </div>
@@ -155,8 +162,8 @@
                 <hr>
 
                 <div class="modal-body">
-                    <h2>Pinging a Paused Check</h2>
-                    <p>When a paused check receives a ping:</p>
+                    <h2>{% translate "Pinging a Paused Check" %}</h2>
+                    <p>{% translate "When a paused check receives a ping:" %}</p>
                     <label class="radio-container">
                         <input
                             type="radio"
@@ -164,7 +171,7 @@
                             value=""
                             {% if not check.manual_resume %}checked{% endif %}>
                         <span class="radiomark"></span>
-                        Leave the paused state (default)
+                        {% translate "Leave the paused state (default)" %}
                     </label>
                     <label class="radio-container">
                         <input
@@ -173,13 +180,13 @@
                             value="1"
                             {% if check.manual_resume %}checked{% endif %}>
                         <span class="radiomark"></span>
-                        Ignore the ping, stay in the paused state
+                        {% translate "Ignore the ping, stay in the paused state" %}
                     </label>
                 </div>
 
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Save</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">{% translate "Cancel" %}</button>
+                    <button type="submit" class="btn btn-primary">{% translate "Save" %}</button>
                 </div>
             </div>
         </form>

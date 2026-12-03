@@ -1,4 +1,4 @@
-{% load hc_extras static %}
+{% load hc_extras static i18n %}
 <table
     id="checks-table"
     class="table {% if rw %}rw{% endif%}"
@@ -10,21 +10,21 @@
         <th class="th-name">
             {% if sort == "name" %}
             <a href="{% sort_url '-name' %}" data-toggle="tooltip" class="sort-name" data-sort-value="-name">
-                Name<span class="ic-asc"></span>
+                {% translate "Name" %}<span class="ic-asc"></span>
             </a>
             {% elif sort == "-name" %}
             <a href="{% sort_url 'created' %}" data-toggle="tooltip" class="sort-name" data-sort-value="created">
-                Name<span class="ic-desc"></span>
+                {% translate "Name" %}<span class="ic-desc"></span>
             </a>
             {% else %}
             <a href="{% sort_url 'name' %}" data-toggle="tooltip" class="default sort-name" data-sort-value="name">
-                Name
+                {% translate "Name" %}
             </a>
             {% endif %}
         </th>
         <th class="hidden-xs hidden-sm hidden-md">
             <span class="visible-lg-inline">
-                Ping URL
+                {% translate "Ping URL" %}
             </span>
             <span class="visible-md-inline">{{ project.show_slugs|yesno:"Key/Slug,UUID" }}</span>
             {% if rw %}
@@ -34,28 +34,28 @@
             </small>
             {% endif %}
         </th>
-        <th class="th-integrations hidden-xs">Integrations</th>
+        <th class="th-integrations hidden-xs">{% translate "Integrations" %}</th>
         <th class="th-period hidden-xs">
-            Period <br />
-            <span class="checks-subline">Grace</span>
+            {% translate "Period" %} <br />
+            <span class="checks-subline">{% translate "Grace" %}</span>
         </th>
         <th class="th-last-ping hidden-xs">
             {% if sort == "last_ping" %}
             <a href="{% sort_url '-last_ping' %}" data-toggle="tooltip" class="sort-last-ping" data-sort-value="-last_ping">
-                Last Ping<span class="ic-asc"></span>
+                {% translate "Last Ping" %}<span class="ic-asc"></span>
             </a>
             {% elif sort == "-last_ping" %}
             <a href="{% sort_url 'created' %}" data-toggle="tooltip" class="sort-last-ping" data-sort-value="created">
-                Last Ping<span class="ic-desc"></span>
+                {% translate "Last Ping" %}<span class="ic-desc"></span>
             </a>
             {% else %}
             <a href="{% sort_url 'last_ping' %}" data-toggle="tooltip" class="default sort-last-ping" data-sort-value="last_ping">
-                Last Ping
+                {% translate "Last Ping" %}
             </a>
             {% endif %}
             {% if show_last_duration %}
             <br />
-            <span class="checks-subline">Last Duration</span>
+            <span class="checks-subline">{% translate "Last Duration" %}</span>
             {% endif %}
         </th>
         <th></th>
@@ -72,7 +72,7 @@
                  data-tags="{{ check.tags }}"
                  data-desc="{{ check.desc }}"
                  class="my-checks-name {% if not check.name %}unnamed{% endif %}">
-                <div>{{ check.name|default:"unnamed"|break_underscore }}</div>
+                <div>{{ check.name|default:_("unnamed")|break_underscore }}</div>
                 {% for tag in check.tags_list %}
                 <span class="label label-tag">{{ tag }}</span>
                 {% endfor %}
@@ -80,11 +80,11 @@
         </td>
         <td class="hidden-xs hidden-sm hidden-md">
             {% if project.show_slugs and not check.slug %}
-                <span class="unavailable">unavailable, slug not set</span>
+                <span class="unavailable">{% translate "unavailable, slug not set" %}</span>
             {% else %}
                 <span class="my-checks-url">{{ check.url|format_ping_endpoint }}</span>
                 {% if project.show_slugs and check.slug in ambiguous %}
-                <small class="text-danger">(not unique)</small>
+                <small class="text-danger">{% translate "(not unique)" %}</small>
                 {% endif %}
             {% endif %}
         </td>
@@ -94,7 +94,7 @@
                 {% for channel in channels %}<span{% if channel not in check.channel_set.all %} class="off"{% endif %}>{{ channel.kind }}</span>{% endfor %}
                 </div>
             {% else %}
-                {{ check.channel_set.all|length }} of {{ channels|length }}
+                {% blocktranslate trimmed with num=check.channel_set.all|length total=channels|length %}{{ num }} of {{ total }}{% endblocktranslate %}
             {% endif %}
         </td>
         <td class="hidden-xs">
@@ -124,7 +124,7 @@
                 <span class="ic-paused"></span>
             </button>
             {% endif %}
-            <a href="{% url 'hc-details' check.code %}" class="btn" title="Show Details"><span class="ic-dots"></span></a>
+            <a href="{% url 'hc-details' check.code %}" class="btn" title="{% translate "Show Details" %}"><span class="ic-dots"></span></a>
         </td>
     </tr>
     {% endfor %}

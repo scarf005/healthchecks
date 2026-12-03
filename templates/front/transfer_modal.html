@@ -1,4 +1,4 @@
-{% load hc_extras %}
+{% load hc_extras i18n %}
 
 <div class="modal-dialog">
 <form
@@ -9,12 +9,12 @@
     <div class="modal-content">
         <div class="modal-header">
             <button type="button" class="close" data-dismiss="modal">&times;</button>
-            <h4>Transfer to Another Project</h4>
+            <h4>{% translate "Transfer to Another Project" %}</h4>
         </div>
         <div class="modal-body">
             <div class="form-group">
                 <label for="update-name-input" class="col-sm-4 control-label">
-                    Check
+                    {% translate "Check" %}
                 </label>
                 <div class="col-sm-7">
                     <p class="form-control-static">{{ check.name_then_code }}</p>
@@ -23,43 +23,43 @@
 
             <div class="form-group">
                 <label for="update-name-input" class="col-sm-4 control-label">
-                    Target Project
+                    {% translate "Target Project" %}
                 </label>
                 <div class="col-sm-7">
                     <select
                         id="target-project"
                         name="project"
-                        title="Select..."
+                        title="{% translate "Select..." %}"
                         class="form-control">
                         <option></option>
                         {% for project in request.profile.projects.all %}
                             {% if project == check.project %}
-                                <option disabled>{{ project }} (current project)</option>
+                                <option disabled>{% blocktranslate trimmed with name=project %}{{ name }} (current project){% endblocktranslate %}</option>
                             {% elif project.owner_id == check.project.owner_id or project.num_checks_available > 0 %}
                                 <option value="{{ project.code }}">{{ project }}</option>
                             {% else %}
-                                <option disabled>{{ project }} (at check limit)</option>
+                                <option disabled>{% blocktranslate trimmed with name=project %}{{ name }} (at check limit){% endblocktranslate %}</option>
                             {% endif %}
                         {% endfor %}
                     </select>
                 </div>
             </div>
             <div class="text-warning">
-                <strong>Integrations will get reset.</strong>
+                {% blocktranslate trimmed %}<strong>Integrations will get reset.</strong>
                 The check will lose its current notification
                 channels, and will be assigned all notification
-                channels of the target project.
+                channels of the target project.{% endblocktranslate %}
             </div>
 
 
         </div>
         <div class="modal-footer">
-            <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
+            <button type="button" class="btn btn-default" data-dismiss="modal">{% translate "Cancel" %}</button>
             <button
                 id="transfer-confirm"
                 disabled
                 type="submit"
-                class="btn btn-primary">Transfer</button>
+                class="btn btn-primary">{% translate "Transfer" %}</button>
         </div>
     </div>
 </form>

@@ -1,64 +1,66 @@
-{% if event.channel.kind == "email" %}
-    Sent an email to {{ event.channel.email.value }}
+{% load i18n %}{% if event.channel.kind == "email" %}
+    {% blocktranslate trimmed with value=event.channel.email.value %}Sent an email to {{ value }}{% endblocktranslate %}
 {% elif event.channel.kind == "slack" %}
-    Sent a Slack alert
+    {% translate "Sent a Slack alert" %}
     {% if event.channel.slack_channel %}
-        to {{ event.channel.slack_channel }}
+        {% blocktranslate trimmed with channel=event.channel.slack_channel %}to {{ channel }}{% endblocktranslate %}
     {% endif %}
 {% elif event.channel.kind == "po" %}
-    Sent a Pushover notification
+    {% translate "Sent a Pushover notification" %}
     {% if event.channel.name %}
         ({{ event.channel.name }})
     {% endif %}
 {% elif event.channel.kind == "webhook" %}
-    Called a webhook {{ event.channel.down_webhook_spec.url }}
+    {% blocktranslate trimmed with url=event.channel.down_webhook_spec.url %}Called a webhook {{ url }}{% endblocktranslate %}
 {% elif event.channel.kind == "sms" %}
-    Sent an SMS to {{ event.channel.phone.value }}
+    {% blocktranslate trimmed with phone=event.channel.phone.value %}Sent an SMS to {{ phone }}{% endblocktranslate %}
     {% if event.channel.name %}
         ({{ event.channel.name }})
     {% endif %}
 {% elif event.channel.kind == "whatsapp" %}
-    Sent a WhatsApp message to {{ event.channel.phone.value }}
+    {% blocktranslate trimmed with phone=event.channel.phone.value %}Sent a WhatsApp message to {{ phone }}{% endblocktranslate %}
     {% if event.channel.name %}
         ({{ event.channel.name }})
     {% endif %}
 {% elif event.channel.kind == "trello" %}
+    {% blocktranslate trimmed with board=event.channel.trello.board_name %}
     Added a Trello card in
-    board "{{ event.channel.trello.board_name }}"
+    board "{{ board }}"
+    {% endblocktranslate %}
 {% elif event.channel.kind == "shell" %}
-    Executed a shell command
+    {% translate "Executed a shell command" %}
     {% if event.channel.name %}
         ({{ event.channel.name }})
     {% endif %}
 {% elif event.channel.kind == "call" %}
-    Made a phone call to {{ event.channel.phone.value }}
+    {% blocktranslate trimmed with phone=event.channel.phone.value %}Made a phone call to {{ phone }}{% endblocktranslate %}
     {% if event.channel.name %}
         ({{ event.channel.name }})
     {% endif %}
 {% elif event.channel.kind == "signal" %}
-    Sent a Signal message to {{ event.channel.phone.value }}
+    {% blocktranslate trimmed with phone=event.channel.phone.value %}Sent a Signal message to {{ phone }}{% endblocktranslate %}
     {% if event.channel.name %}
         ({{ event.channel.name }})
     {% endif %}
 {% elif event.channel.kind == "gotify" %}
-    Sent a Gotify notification
+    {% translate "Sent a Gotify notification" %}
     {% if event.channel.name %}
         ({{ event.channel.name }})
     {% endif %}
 {% elif event.channel.kind == "group" %}
-    Sent a group notification
+    {% translate "Sent a group notification" %}
     {% if event.channel.name %}
-        to group "{{ event.channel.name }}"
+        {% blocktranslate trimmed with name=event.channel.name %}to group "{{ name }}"{% endblocktranslate %}
     {% endif %}
 {% elif event.channel.kind == "github" %}
-    Created a GitHub issue in {{ event.channel.github.repo }}
+    {% blocktranslate trimmed with repo=event.channel.github.repo %}Created a GitHub issue in {{ repo }}{% endblocktranslate %}
 {% else %}
-    Sent an alert to {{ event.channel.get_kind_display }}
+    {% blocktranslate trimmed with kind=event.channel.get_kind_display %}Sent an alert to {{ kind }}{% endblocktranslate %}
     {% if event.channel.name %}
         ({{ event.channel.name }})
     {% endif %}
 {% endif %}
 {% if event.error %}
     <br />
-    <strong>Error: {{ event.error }}</strong>
+    <strong>{% blocktranslate trimmed with error=event.error %}Error: {{ error }}{% endblocktranslate %}</strong>
 {% endif %}

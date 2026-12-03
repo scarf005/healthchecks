@@ -1,3 +1,4 @@
+{% load i18n %}
 <div id="update-timeout-modal" class="modal">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -9,57 +10,61 @@
 
                 <div class="modal-body">
                     <div class="interval-controls">
-                        <label for="period-value">Period</label>
+                        <label for="period-value">{% translate "Period" %}</label>
                         <input
                             id="period-value"
                             type="number"
                             min="1"
                             class="period-input form-control input-lg" />
                         <select id="period-unit" class="period-input form-control input-lg">
-                            <option value="60">minutes</option>
-                            <option value="3600">hours</option>
-                            <option value="86400">days</option>
+                            <option value="60">{% translate "minutes" %}</option>
+                            <option value="3600">{% translate "hours" %}</option>
+                            <option value="86400">{% translate "days" %}</option>
                         </select>
                     </div>
                     <div id="period-slider"></div>
 
                     <div class="interval-controls">
-                        <label for="grace-value">Grace Time</label>
+                        <label for="grace-value">{% translate "Grace Time" %}</label>
                         <input
                             id="grace-value"
                             type="number"
                             min="1"
                             class="grace-input form-control input-lg" />
                         <select id="grace-unit" class="grace-input form-control input-lg">
-                            <option value="60">minutes</option>
-                            <option value="3600">hours</option>
-                            <option value="86400">days</option>
+                            <option value="60">{% translate "minutes" %}</option>
+                            <option value="3600">{% translate "hours" %}</option>
+                            <option value="86400">{% translate "days" %}</option>
                         </select>
                     </div>
                     <div id="grace-slider"></div>
 
                     <div class="update-timeout-terms">
                         <p>
-                            <span>Period</span>
-                            – The expected time between pings.
+                            {% blocktranslate trimmed %}
+                                <span>Period</span>
+                                – The expected time between pings.
+                            {% endblocktranslate %}
                         </p>
                         <p>
-                            <span>Grace Time</span>
-                            – When a check is late, <strong>or</strong> has
-                            received a "start" signal, how long to wait to send an alert.
+                            {% blocktranslate trimmed %}
+                                <span>Grace Time</span>
+                                – When a check is late, <strong>or</strong> has
+                                received a "start" signal, how long to wait to send an alert.
+                            {% endblocktranslate %}
                         </p>
                     </div>
                 </div>
 
                 <div class="modal-footer">
                     <div class="btn-group pull-left">
-                        <label class="btn btn-default kind-simple active">Simple</label>
-                        <label class="btn btn-default kind-cron">Cron</label>
+                        <label class="btn btn-default kind-simple active">{% translate "Simple" %}</label>
+                        <label class="btn btn-default kind-cron">{% translate "Cron" %}</label>
                         <label class="btn btn-default kind-oncalendar">OnCalendar</label>
                     </div>
 
-                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Save</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">{% translate "Cancel" %}</button>
+                    <button type="submit" class="btn btn-primary">{% translate "Save" %}</button>
                 </div>
             </form>
 
@@ -71,7 +76,7 @@
                     <div class="row">
                         <div class="col-md-4">
                             <div class="form-group">
-                                <label for="schedule">Cron Expression</label>
+                                <label for="schedule">{% translate "Cron Expression" %}</label>
                                 <input
                                     type="text"
                                     class="form-control"
@@ -81,20 +86,20 @@
                                     maxlength="100">
                                 <div class="schedule-hint">
                                     m h dom mon dow
-                                    <a href="{% url 'hc-docs-cron' %}" target="_blank">(cheatsheet)</a>
+                                    <a href="{% url 'hc-docs-cron' %}" target="_blank">{% translate "(cheatsheet)" %}</a>
                                 </div>
                             </div>
                         </div>
                         <div class="col-md-4">
                             <div class="form-group">
-                                <label for="tz">Server's Time Zone</label>
+                                <label for="tz">{% translate "Server's Time Zone" %}</label>
                                 <br />
                                 <select id="tz" name="tz" class="form-control"></select>
                             </div>
                         </div>
                         <div class="col-md-4">
                             <div class="form-group">
-                                <label for="update-timeout-grace-cron">Grace Time</label>   
+                                <label for="update-timeout-grace-cron">{% translate "Grace Time" %}</label>   
                                 <div class="input-group select-group">
                                     <input
                                         type="number"
@@ -104,9 +109,9 @@
                                         >
 
                                         <select id="update-timeout-grace-cron-unit" class="form-control update-timeout-grace-cron-input">
-                                            <option value="60">minutes</option>
-                                            <option value="3600">hours</option>
-                                            <option value="86400">days</option>
+                                            <option value="60">{% translate "minutes" %}</option>
+                                            <option value="3600">{% translate "hours" %}</option>
+                                            <option value="86400">{% translate "days" %}</option>
                                         </select>
                                 </div>
                             </div>     
@@ -121,14 +126,14 @@
 
                 <div class="modal-footer">
                     <div class="btn-group pull-left">
-                        <label class="btn btn-default kind-simple">Simple</label>
-                        <label class="btn btn-default active kind-cron">Cron</label>
+                        <label class="btn btn-default kind-simple">{% translate "Simple" %}</label>
+                        <label class="btn btn-default active kind-cron">{% translate "Cron" %}</label>
                         <label class="btn btn-default kind-oncalendar">OnCalendar</label>
                     </div>
 
-                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">{% translate "Cancel" %}</button>
                     <button id="update-cron-submit" type="submit" class="btn btn-primary" {% if not rw %}disabled{% endif %}>
-                        Save
+                        {% translate "Save" %}
                     </button>
                 </div>
             </form>
@@ -141,7 +146,7 @@
                     <div class="row">
                         <div id="oncalendar-controls" class="col-md-6">
                             <div class="form-group">
-                                <label for="schedule-oncalendar">OnCalendar Expression(s)</label>
+                                <label for="schedule-oncalendar">{% translate "OnCalendar Expression(s)" %}</label>
                                 <textarea
                                     id="schedule-oncalendar"
                                     name="schedule"
@@ -150,17 +155,17 @@
                                     placeholder="*-*-* *:*:*"
                                     maxlength="100"></textarea>
                                 <div class="schedule-hint">
-                                    <a href="https://www.man7.org/linux/man-pages/man7/systemd.time.7.html#CALENDAR_EVENTS" target="_blank">syntax reference</a>
+                                    <a href="https://www.man7.org/linux/man-pages/man7/systemd.time.7.html#CALENDAR_EVENTS" target="_blank">{% translate "syntax reference" %}</a>
                                 </div>
 
                             </div>
                             <div class="form-group">
-                                <label for="tz-oncalendar">Server's Time Zone</label>
+                                <label for="tz-oncalendar">{% translate "Server's Time Zone" %}</label>
                                 <br />
                                 <select id="tz-oncalendar" name="tz" class="form-control"></select>
                             </div>
                             <div class="form-group">
-                                <label for="update-timeout-grace-oncalendar">Grace Time</label>
+                                <label for="update-timeout-grace-oncalendar">{% translate "Grace Time" %}</label>
                                 <div class="input-group select-group">
                                     <input
                                         type="number"
@@ -169,9 +174,9 @@
                                         id="update-timeout-grace-oncalendar"
                                         >
                                         <select id="update-timeout-grace-oncalendar-unit" class="form-control update-timeout-grace-oncalendar-input">
-                                            <option value="60">minutes</option>
-                                            <option value="3600">hours</option>
-                                            <option value="86400">days</option>
+                                            <option value="60">{% translate "minutes" %}</option>
+                                            <option value="3600">{% translate "hours" %}</option>
+                                            <option value="86400">{% translate "days" %}</option>
                                         </select>
                                     </div>
                             </div>
@@ -182,14 +187,14 @@
 
                 <div class="modal-footer">
                     <div class="btn-group pull-left">
-                        <label class="btn btn-default kind-simple">Simple</label>
-                        <label class="btn btn-default kind-cron">Cron</label>
+                        <label class="btn btn-default kind-simple">{% translate "Simple" %}</label>
+                        <label class="btn btn-default kind-cron">{% translate "Cron" %}</label>
                         <label class="btn btn-default active kind-oncalendar">OnCalendar</label>
                     </div>
 
-                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">{% translate "Cancel" %}</button>
                     <button id="update-oncalendar-submit" type="submit" class="btn btn-primary" {% if not rw %}disabled{% endif %}>
-                        Save
+                        {% translate "Save" %}
                     </button>
                 </div>
             </form>

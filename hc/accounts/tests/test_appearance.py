@@ -52,3 +52,30 @@ class AppearanceTestCase(BaseTestCase):
 
         r = self.client.get("/accounts/profile/")
         self.assertContains(r, "configured on 2020-01-01")
+
+    def test_it_saves_language(self) -> None:
+        r = self.client.post("/accounts/profile/appearance/", {"language": "ko"})
+
+        self.profile.refresh_from_db()
+        self.assertEqual(self.profile.language, "ko")
+        self.assertContains(r, 'lang="ko"')
+
+    def test_it_ignores_bad_language(self) -> None:
+        self.client.post("/accounts/profile/appearance/", {"language": "xx"})
+
+        self.profile.refresh_from_db()
+        self.assertEqual(self.profile.language, "")
+
+    def test_it_uses_profile_language(self) -> None:
+        self.profile.language = "ko"
+        self.profile.save()
+
+        r = self.client.get("/accounts/profile/appearance/")
+        self.assertContains(r, "<h2>언어</h2>")
+
+    def test_it_uses_browser_language_by_default(self) -> None:
+        r = self.client.get("/accounts/profile/appearance/", HTTP_ACCEPT_LANGUAGE="ko")
+        self.assertContains(r, "<h2>언어</h2>")
+
+        r = self.client.get("/accounts/profile/appearance/", HTTP_ACCEPT_LANGUAGE="en")
+        self.assertContains(r, "<h2>Language</h2>")

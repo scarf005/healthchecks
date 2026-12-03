@@ -1,10 +1,10 @@
-<!DOCTYPE html>{% load compress static hc_extras %}
-<html lang="en">
+<!DOCTYPE html>{% load compress static hc_extras i18n %}
+<html lang="{{ LANGUAGE_CODE|default:'en' }}">
 <head>
     <meta charset="utf-8">
-    <title>{% block title %}{{ site_name }} - Monitor Cron Jobs. Get Notified When Your Cron Jobs Fail{% endblock %}</title>
+    <title>{% block title %}{% blocktranslate trimmed %}{{ site_name }} - Monitor Cron Jobs. Get Notified When Your Cron Jobs Fail{% endblocktranslate %}{% endblock %}</title>
     {% block description %}
-    <meta name="description" content="Monitor and Get Notified When Your Cron Jobs Fail. Free alternative to Cronitor and Dead Man's Snitch.">
+    <meta name="description" content="{% translate "Monitor and Get Notified When Your Cron Jobs Fail. Free alternative to Cronitor and Dead Man's Snitch." %}">
     {% endblock %}
     {% block keywords %}
     <meta name="keywords" content="healthchecks, monitor cron jobs, cron monitoring, cron job syntax, health checks, crontab cheat sheet, crontab monitoring, cronjob monitoring, cron dashboard">
@@ -63,8 +63,11 @@
     {% debug_warning %}
     {% if request.user.is_authenticated and request.profile.deletion_scheduled_date %}
     <div id="account-warning">
-        Warning: Your account is scheduled for deletion on {{ request.profile.deletion_scheduled_date.date }}.
-        <a href="mailto:{% obfuscated_support_email %}">Contact support</a> to resolve.
+        {% obfuscated_support_email as support_email %}
+        {% blocktranslate trimmed with deletion_date=request.profile.deletion_scheduled_date.date %}
+            Warning: Your account is scheduled for deletion on {{ deletion_date }}.
+            <a href="mailto:{{ support_email }}">Contact support</a> to resolve.
+        {% endblocktranslate %}
     </div>
     {% endif %}
 
@@ -78,7 +81,7 @@
                 data-target="#navbar"
                 aria-expanded="false"
                 aria-controls="navbar">
-                <span class="sr-only">Toggle navigation</span>
+                <span class="sr-only">{% translate "Toggle navigation" %}</span>
                 <span class="icon-bar"></span>
                 <span class="icon-bar"></span>
                 <span class="icon-bar"></span>
@@ -92,11 +95,11 @@
                         <span class="caret"></span>
                     </a>
                     <ul class="dropdown-menu">
-                        <li><a id="base-url" href="{% url 'hc-index' %}">All Projects</a></li>
+                        <li><a id="base-url" href="{% url 'hc-index' %}">{% translate "All Projects" %}</a></li>
                         <li id="projects-divider" role="separator" class="divider"></li>
                         <li role="separator" class="divider"></li>
                         <li>
-                            <a  href="#" data-toggle="modal"  data-target="#add-project-modal">New Project&hellip;</a>
+                            <a  href="#" data-toggle="modal"  data-target="#add-project-modal">{% blocktranslate trimmed %}New Project&hellip;{% endblocktranslate %}</a>
                         </li>
                     </ul>
                 </div>
@@ -119,24 +122,24 @@
             {% if project %}
             <ul id="nav-main-sections" class="nav navbar-nav">
                 <li {% if page == 'checks' %} class="active" {% endif %}>
-                    <a href="{% url 'hc-checks' project.code %}">Checks</a>
+                    <a href="{% url 'hc-checks' project.code %}">{% translate "Checks" %}</a>
                 </li>
 
                 {% with b=project.have_channel_issues %}
                 <li {% if b %}id="broken-channels"{% endif %} {% if page == 'channels' %}class="active"{% endif %}>
                     <a href="{% url 'hc-channels' project.code %}">
-                        Integrations
+                        {% translate "Integrations" %}
                         {% if b %}<span class="ic-grace"></span>{% endif %}
                     </a>
                 </li>
                 {% endwith %}
 
                 <li {% if page == 'badges' %} class="active" {% endif %}>
-                    <a href="{% url 'hc-badges' project.code %}">Badges</a>
+                    <a href="{% url 'hc-badges' project.code %}">{% translate "Badges" %}</a>
                 </li>
 
                 <li {% if page == 'project' %} class="active" {% endif %}>
-                    <a href="{% url 'hc-project-settings' project.code %}">Settings</a>
+                    <a href="{% url 'hc-project-settings' project.code %}">{% translate "Settings" %}</a>
                 </li>
             </ul>
             {% endif %}
@@ -145,45 +148,45 @@
                 {% if show_pricing %}
                 <li {% if page == 'pricing' %} class="active" {% endif %}>
                     {% if project %}
-                    <a href="{% url 'hc-p-pricing' project.code %}">Pricing</a>
+                    <a href="{% url 'hc-p-pricing' project.code %}">{% translate "Pricing" %}</a>
                     {% else %}
-                    <a href="{% url 'hc-pricing' %}">Pricing</a>
+                    <a href="{% url 'hc-pricing' %}">{% translate "Pricing" %}</a>
                     {% endif %}
                 </li>
                 {% endif %}
 
                 <li {% if page == 'docs' %} class="active" {% endif %}>
-                    <a href="{% url 'hc-docs' %}">Docs</a>
+                    <a href="{% url 'hc-docs' %}">{% translate "Docs" %}</a>
                 </li>
 
                 {% if request.user.is_authenticated %}
                 <li class="dropdown">
                     <a id="nav-email" href="#" class="dropdown-toggle" data-toggle="dropdown" role="button">
-                        Account
+                        {% translate "Account" %}
                         <span class="caret"></span>
                     </a>
                     <ul class="dropdown-menu">
                         {% if request.user.is_superuser %}
-                            <li><a href="{% url 'admin:index' %}">Site Administration</a></li>
+                            <li><a href="{% url 'admin:index' %}">{% translate "Site Administration" %}</a></li>
                             <li role="separator" class="divider"></li>
                         {% endif %}
 
                     <li class="dropdown-header">{{ request.user.email }}</li>
 
                     <li>
-                        <a href="{% url 'hc-profile' %}">Account Settings</a>
+                        <a href="{% url 'hc-profile' %}">{% translate "Account Settings" %}</a>
                     </li>
                     <li>
                         <form method="post" action="{% url 'hc-logout' %}">
                             {% csrf_token %}
-                            <button class="btn btn-link" type="submit">Log Out</button>
+                            <button class="btn btn-link" type="submit">{% translate "Log Out" %}</button>
                         </form>
                     </li>
                     </ul>
                 </li>
                 {% elif page != "login" %}
                 <li>
-                    <a href="{% url 'hc-login' %}">Log In</a>
+                    <a href="{% url 'hc-login' %}">{% translate "Log In" %}</a>
                 </li>
                 {% endif %}
 
@@ -191,7 +194,7 @@
                 {% if page == "welcome" or page == "login" %}
                 <li>
                     <a id="nav-sign-up" href="#" data-toggle="modal" data-target="#signup-modal">
-                        <span>Sign Up</span>
+                        <span>{% translate "Sign Up" %}</span>
                     </a>
                 </li>
                 {% endif %}

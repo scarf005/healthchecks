@@ -1,5 +1,5 @@
 {% extends "base_project.html" %}
-{% load compress static hc_extras %}
+{% load compress static hc_extras i18n %}
 
 {% block title %}{{ num_down|num_down_title }}{% endblock %}
 {% block favicon %}
@@ -18,41 +18,47 @@
         <div id="my-checks-limit-notice">
             <p>
             {% if request.user == project.owner %}
+            {% blocktranslate trimmed %}
             Your account is currently over its check limit. Please upgrade, or reduce
             the number of checks in your account.
+            {% endblocktranslate %}
             {% else %}
-            The account <strong>{{ project.owner.email }}</strong> is currently
-            over its check limit. Please ask <strong>{{ project.owner.email }}</strong>
+            {% blocktranslate trimmed with email=project.owner.email %}
+            The account <strong>{{ email }}</strong> is currently
+            over its check limit. Please ask <strong>{{ email }}</strong>
             to upgrade their account.
+            {% endblocktranslate %}
             {% endif %}
 
+            {% blocktranslate trimmed %}
             Accounts that remain over the limit for more
-            than 30 days are scheduled for deletion.</p>
+            than 30 days are scheduled for deletion.
+            {% endblocktranslate %}</p>
 
             <table class="table">
                 <tr>
-                    <th>Project's Owner:</th>
+                    <th>{% translate "Project's Owner:" %}</th>
                     <td>{{ project.owner.email }}</td>
                 </tr>
                 <tr>
-                    <th>Current Plan:</th>
+                    <th>{% translate "Current Plan:" %}</th>
                     <td>
                         {% if project.owner.subscription and project.owner.subscription.plan_name %}
                         {{ project.owner.subscription.plan_name }}
                         {% else %}
-                        Hobbyist (free)
+                        {% translate "Hobbyist (free)" %}
                         {% endif %}
                     </td>
                 </tr>
                 <tr>
-                    <th>Checks Used:</th>
+                    <th>{% translate "Checks Used:" %}</th>
                     <td class="at-limit">
-                        <span>{{ project.owner.profile.num_checks_used }} of {{ project.owner.profile.check_limit }}</span>
+                        <span>{% blocktranslate trimmed with used=project.owner.profile.num_checks_used limit=project.owner.profile.check_limit %}{{ used }} of {{ limit }}{% endblocktranslate %}</span>
                     </td>
                 </tr>
             </table>
             {% if request.user == project.owner %}
-            <p><a class="btn btn-default" href="{% url 'hc-billing' %}">Billing Details and Plan Upgrades</a></p>
+            <p><a class="btn btn-default" href="{% url 'hc-billing' %}">{% translate "Billing Details and Plan Upgrades" %}</a></p>
             {% endif %}
         </div>
     </div>
@@ -77,35 +83,35 @@
                 <span class="caret"></span>
             </button>
             <ul class="dropdown-menu dropdown-menu-right">
-                <li class="header">Filter by status</li>
+                <li class="header">{% translate "Filter by status" %}</li>
                 <li>
                     <a href="javascript:;" data-value="new">
-                        <span class="status ic-new"></span> New
+                        <span class="status ic-new"></span> {% translate "New" %}
                     </a>
                 </li>
                 <li>
                     <a href="javascript:;" data-value="paused">
-                        <span class="status ic-paused"></span> Paused
+                        <span class="status ic-paused"></span> {% translate "Paused" %}
                     </a>
                 </li>
                 <li>
                     <a href="javascript:;" data-value="started">
-                        <span class="status ic-dots"></span> Started
+                        <span class="status ic-dots"></span> {% translate "Started" %}
                     </a>
                 </li>
                 <li>
                     <a href="javascript:;" data-value="up">
-                        <span class="status ic-up"></span> Up
+                        <span class="status ic-up"></span> {% translate "Up" %}
                     </a>
                 </li>
                 <li>
                     <a href="javascript:;" data-value="grace">
-                        <span class="status ic-grace"></span> Late
+                        <span class="status ic-grace"></span> {% translate "Late" %}
                     </a>
                 </li>
                 <li>
                     <a href="javascript:;" data-value="down">
-                        <span class="status ic-down"></span> Down
+                        <span class="status ic-down"></span> {% translate "Down" %}
                     </a>
                 </li>
             </ul>
@@ -114,36 +120,37 @@
     <button
         class="filter-btn btn btn-default hidden-xs"
         {% if 'new' not in selected_statuses %}style="display: none"{% endif %}
-        data-value="new">New ×</button>
+        data-value="new">{% translate "New" %} ×</button>
     <button
         class="filter-btn btn btn-default hidden-xs"
         {% if 'paused' not in selected_statuses %}style="display: none"{% endif %}
-        data-value="paused">Paused ×</button>
+        data-value="paused">{% translate "Paused" %} ×</button>
     <button
         class="filter-btn btn btn-default hidden-xs"
         {% if 'started' not in selected_statuses %}style="display: none"{% endif %}
-        data-value="started">Started ×</button>
+        data-value="started">{% translate "Started" %} ×</button>
     <button
         class="filter-btn btn btn-default hidden-xs"
         {% if 'up' not in selected_statuses %}style="display: none"{% endif %}
-        data-value="up">Up ×</button>
+        data-value="up">{% translate "Up" %} ×</button>
     <button
         class="filter-btn btn btn-default hidden-xs"
         {% if 'grace' not in selected_statuses %}style="display: none"{% endif %}
-        data-value="grace">Late ×</button>
+        data-value="grace">{% translate "Late" %} ×</button>
     <button
         class="filter-btn btn btn-default hidden-xs"
         {% if 'down' not in selected_statuses %}style="display: none"{% endif %}
-        data-value="down">Down ×</button>
+        data-value="down">{% translate "Down" %} ×</button>
 
     {% if rw %}
+    {% blocktranslate trimmed with in_use=checks|length available=num_available asvar add_title %}{{ in_use }} in use, {{ available }} available{% endblocktranslate %}
     <button
         class="btn btn-primary"
         data-toggle="modal"
         data-target="#add-check-modal"
-        title="{{ checks|length }} in use, {{ num_available }} available"
+        title="{{ add_title }}"
         {% if num_available <= 0 %}disabled{% endif %}>
-            Add Check
+            {% translate "Add Check" %}
         </button>
     {% endif %}
 </div>
@@ -153,7 +160,7 @@
     <div class="col-sm-12">
         {% include "front/checks_table.html" %}
         <div id="no-checks" {% if num_visible > 0 %}style="display: none"{% endif %}>
-            no matching checks found
+            {% translate "no matching checks found" %}
         </div>
     </div>
 </div>
@@ -161,7 +168,7 @@
 <div class="row">
     <div class="col-sm-12">
         <div class="alert alert-info">
-            The project <strong>{{ project }}</strong> does not have any checks yet.
+            {% blocktranslate trimmed %}The project <strong>{{ project }}</strong> does not have any checks yet.{% endblocktranslate %}
             {% if rw and num_available > 0 %}
             <br><br>
             <button
@@ -169,7 +176,7 @@
                 data-toggle="modal"
                 data-target="#add-check-modal"
                 {% if num_available <= 0 %}disabled{% endif %}>
-                    Add Check
+                    {% translate "Add Check" %}
             </button>
             {% endif %}
         </div>
@@ -184,12 +191,12 @@
 <div id="my-checks-bottom-actions" class="row">
     <div class="col-sm-12 text-center">
         <div class="alert alert-info">
-            <strong>There are more things to monitor.</strong>
-            To add more checks, please
+            <strong>{% translate "There are more things to monitor." %}</strong>
             {% if request.user == project.owner %}
-            <a href="{% url 'hc-billing' %}">upgrade your account</a>.
+            {% url 'hc-billing' as billing_url %}
+            {% blocktranslate trimmed %}To add more checks, please <a href="{{ billing_url }}">upgrade your account</a>.{% endblocktranslate %}
             {% else %}
-            ask <strong>{{ project.owner.email }}</strong> to upgrade their account.
+            {% blocktranslate trimmed with email=project.owner.email %}To add more checks, please ask <strong>{{ email }}</strong> to upgrade their account.{% endblocktranslate %}
             {% endif %}
         </div>
     </div>
@@ -203,19 +210,19 @@
 <div id="ping-details-modal" class="modal">
     <div class="modal-dialog">
         <div class="modal-content">
-            <div id="ping-details-body">Loading</div>
+            <div id="ping-details-body">{% translate "Loading" %}</div>
             <div class="modal-footer">
                 <a
                     id="ping-details-log"
                     href="#"
                     class="btn btn-default">
-                    Show Earlier Events
+                    {% translate "Show Earlier Events" %}
                 </a>
                 <button
                     type="button"
                     class="btn btn-default"
                     data-dismiss="modal">
-                    Got It!
+                    {% translate "Got It!" %}
                 </button>
             </div>
         </div>

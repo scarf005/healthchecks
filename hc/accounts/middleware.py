@@ -6,6 +6,7 @@ from django.conf import settings
 from django.contrib import auth
 from django.core.exceptions import MiddlewareNotUsed
 from django.http import HttpRequest, HttpResponse
+from django.utils import translation
 
 from hc.accounts.http import AuthenticatedHttpRequest
 from hc.accounts.models import Profile
@@ -22,6 +23,9 @@ class TeamAccessMiddleware:
 
         request = cast(AuthenticatedHttpRequest, request)
         request.profile = Profile.objects.for_user(request.user)
+        if request.profile.language:
+            translation.activate(request.profile.language)
+            request.LANGUAGE_CODE = request.profile.language
         return self.get_response(request)
 
 

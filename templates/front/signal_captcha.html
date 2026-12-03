@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load compress static hc_extras %}
+{% load compress static hc_extras i18n %}
 
 {% block content %}
 <div class="row">
@@ -7,20 +7,20 @@
         <h1>Signal CAPTCHA</h1>
 
         {% if result %}
-        <p>Result:</p>
+        <p>{% translate "Result:" %}</p>
         <pre>{{ result }}</pre>
         <hr />
         {% endif %}
 
         <p>
-            First, solve a CAPTCHA
+            {% blocktranslate trimmed %}First, solve a CAPTCHA
             <a href="https://signalcaptchas.org/challenge/generate.html" target="_blank">here</a>,
-            then paste it below:
+            then paste it below:{% endblocktranslate %}
         </p>
         <form method="post">
             {% csrf_token %}
             <div class="form-group">
-                <label for="challenge">Challenge</label>
+                <label for="challenge">{% translate "Challenge" %}</label>
                 <input
                     id="challenge"
                     name="challenge"
@@ -38,7 +38,7 @@
                     class="form-control"
                     rows="10"></textarea>
             </div>
-            <button type="submit" class="btn btn-primary btn-lg pull-right">Submit</button>
+            <button type="submit" class="btn btn-primary btn-lg pull-right">{% translate "Submit" %}</button>
         </form>
     </div>
 </div>

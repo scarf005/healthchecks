@@ -1,14 +1,14 @@
 {% extends "base.html" %}
-{% load compress static hc_extras %}
+{% load compress static hc_extras i18n %}
 
-{% block title %}Account Settings - {{ site_name }}{% endblock %}
+{% block title %}{% translate "Account Settings" %} - {{ site_name }}{% endblock %}
 
 
 {% block content %}
 <div class="row">
     <div class="col-sm-12">
         <h1 class="settings-title">
-            Settings
+            {% translate "Settings" %}
             <small>{{ request.user.email }}</small>
         </h1>
     </div>
@@ -24,12 +24,12 @@
 <div class="row">
     <div class="col-sm-3">
         <ul class="nav nav-pills nav-stacked">
-            <li class="active"><a href="{% url 'hc-profile' %}">Account</a></li>
-            <li><a href="{% url 'hc-appearance' %}">Appearance</a></li>
+            <li class="active"><a href="{% url 'hc-profile' %}">{% translate "Account" %}</a></li>
+            <li><a href="{% url 'hc-appearance' %}">{% translate "Appearance" %}</a></li>
             {% if show_pricing %}
-            <li><a href="{% url 'hc-billing' %}">Billing</a></li>
+            <li><a href="{% url 'hc-billing' %}">{% translate "Billing" %}</a></li>
             {% endif %}
-            <li><a href="{% url 'hc-notifications' %}">Email Reports</a></li>
+            <li><a href="{% url 'hc-notifications' %}">{% translate "Email Reports" %}</a></li>
         </ul>
     </div>
 
@@ -38,36 +38,38 @@
             <div class="panel-body settings-block">
                 <form method="post">
                     {% csrf_token %}
-                    <h2>Email and Password</h2>
+                    <h2>{% translate "Email and Password" %}</h2>
                     <p class="settings-bar">
-                        Your account's email address is
-                        <code>{{ request.user.email }}</code>
+                        {% blocktranslate trimmed with email=request.user.email %}
+                            Your account's email address is
+                            <code>{{ email }}</code>
+                        {% endblocktranslate %}
 
                         <a
                             href="{% url 'hc-change-email' %}"
-                            class="btn btn-default pull-right">Change Email</a>
+                            class="btn btn-default pull-right">{% translate "Change Email" %}</a>
                     </p>
                     <p class="clearfix"></p>
                     {% if request.user.has_usable_password %}
                     <p class="settings-bar">
-                        Password authentication is enabled.
+                        {% translate "Password authentication is enabled." %}
                         <a
                             href="{% url 'hc-set-password' %}"
-                            class="btn btn-default pull-right">Change Password</a>
+                            class="btn btn-default pull-right">{% translate "Change Password" %}</a>
                     </p>
                     {% else %}
                     <p class="settings-bar">
-                        Attach a password to your {{ site_name }} account.
+                        {% blocktranslate trimmed %}Attach a password to your {{ site_name }} account.{% endblocktranslate %}
                         <a
                             href="{% url 'hc-set-password' %}"
-                            class="btn btn-default pull-right">Set Password</a>
+                            class="btn btn-default pull-right">{% translate "Set Password" %}</a>
                     </p>
                     {% endif %}
                 </form>
             </div>
             {% if changed_password %}
             <div class="panel-footer">
-                Your new password has been set!
+                {% translate "Your new password has been set!" %}
             </div>
             {% endif %}
         </div>
@@ -76,52 +78,54 @@
             <div class="panel-body settings-block">
                 <form method="post">
                     {% csrf_token %}
-                    <h2>Two-factor Authentication</h2>
+                    <h2>{% translate "Two-factor Authentication" %}</h2>
 
                     <table id="my-keys" class="table">
                         {% if use_webauthn %}
                         <tr>
-                            <th>Security keys</th>
+                            <th>{% translate "Security keys" %}</th>
                             <th></th>
                         </tr>
                         {% for credential in credentials %}
                         <tr>
                             <td>
-                                {{ credential.name|default:"unnamed" }}
+                                {{ credential.name|default:_("unnamed") }}
                                 <span class="text-muted">
-                                – registered on {% hc_date credential.created "date" %}
+                                {% hc_date credential.created "date" as created_date %}
+                                {% blocktranslate trimmed with created_date=created_date %}– registered on {{ created_date }}{% endblocktranslate %}
                                 </span>
                             </td>
                             <td class="text-right">
-                                <a href="{% url 'hc-remove-credential' credential.code  %}">Remove</a>
+                                <a href="{% url 'hc-remove-credential' credential.code  %}">{% translate "Remove" %}</a>
                             </td>
                         </tr>
                         {% empty %}
                         <tr>
-                            <td class="missing" colspan="2">No registered security keys</td>
+                            <td class="missing" colspan="2">{% translate "No registered security keys" %}</td>
                         </tr>
                         {% endfor %}
                         {% endif %}
 
                         <tr>
-                            <th>Authenticator app</th>
+                            <th>{% translate "Authenticator app" %}</th>
                             <th></th>
                         </tr>
                         {% if profile.totp %}
                         <tr>
                             <td>
-                                Enabled
+                                {% translate "Enabled" %}
                                 <span class="text-muted">
-                                – configured on {% hc_date profile.totp_created "date" %}
+                                {% hc_date profile.totp_created "date" as totp_date %}
+                                {% blocktranslate trimmed with totp_date=totp_date %}– configured on {{ totp_date }}{% endblocktranslate %}
                                 </span>
                             </td>
                             <td class="text-right">
-                                <a href="{% url 'hc-remove-totp' %}">Remove</a>
+                                <a href="{% url 'hc-remove-totp' %}">{% translate "Remove" %}</a>
                             </td>
                         </tr>
                         {% else %}
                         <tr>
-                            <td class="missing" colspan="2">Not configured</td>
+                            <td class="missing" colspan="2">{% translate "Not configured" %}</td>
                         </tr>
                         {% endif %}
                     </table>
@@ -129,13 +133,14 @@
                     {% if credentials|length == 1 and not profile.totp %}
                     <div class="alert alert-warning">
                         <p>
-                        <strong>The key "{% for c in credentials%}{{ c.name }}{% endfor %}" is currently your only second factor.</strong>
-                        If you lose this key, or it stops working, you will lose
-                        access to your {% site_name %} account.
+                        {% blocktranslate trimmed with key_name=credentials.0.name %}
+                            <strong>The key "{{ key_name }}" is currently your only second factor.</strong>
+                            If you lose this key, or it stops working, you will lose
+                            access to your {{ site_name }} account.
+                        {% endblocktranslate %}
                         </p>
                         <p>
-                        Register a second security key, to be used
-                        as a backup second factor.
+                        {% translate "Register a second security key, to be used as a backup second factor." %}
                         </p>
                     </div>
                     {% endif %}
@@ -143,22 +148,29 @@
                     {% if not credentials and profile.totp %}
                     <div class="alert alert-warning">
                         <p>
-                        <strong>The Authenticator app is currently your only second factor.</strong>
-                        If you lose access to it, you will lose access to your
-                        {% site_name %} account.
+                        {% blocktranslate trimmed %}
+                            <strong>The Authenticator app is currently your only second factor.</strong>
+                            If you lose access to it, you will lose access to your
+                            {{ site_name }} account.
+                        {% endblocktranslate %}
                         </p>
                         <p>
-                        Make sure you have a backup of the Authenticator app's TOTP
-                        seed{% if use_webauthn %}, or register a Security Key to be used as a backup second factor{% endif %}.
+                        {% if use_webauthn %}
+                        {% translate "Make sure you have a backup of the Authenticator app's TOTP seed, or register a Security Key to be used as a backup second factor." %}
+                        {% else %}
+                        {% translate "Make sure you have a backup of the Authenticator app's TOTP seed." %}
+                        {% endif %}
                         </p>
                     </div>
                     {% endif %}
 
                     {% if not credentials and not profile.totp %}
                     <p class="alert alert-info">
-                    Two-factor authentication is currently <strong>inactive</strong>.
-                    Your account does not have any configured two-factor authentication
-                    methods.
+                    {% blocktranslate trimmed %}
+                        Two-factor authentication is currently <strong>inactive</strong>.
+                        Your account does not have any configured two-factor authentication
+                        methods.
+                    {% endblocktranslate %}
                     </p>
                     {% endif %}
 
@@ -167,14 +179,14 @@
                         <a
                             href="{% url 'hc-add-totp' %}"
                             class="btn btn-default">
-                            Set Up Authenticator App
+                            {% translate "Set Up Authenticator App" %}
                         </a>
                         {% endif %}
                         {% if use_webauthn %}
                         <a
                             href="{% url 'hc-add-webauthn' %}"
                             class="btn btn-default">
-                            Add Security Key
+                            {% translate "Add Security Key" %}
                         </a>
                         {% endif %}
                     </div>
@@ -183,25 +195,25 @@
 
             {% if added_credential_name %}
             <div class="panel-footer">
-                Added security key <strong>{{ added_credential_name }}</strong>.
+                {% blocktranslate trimmed with name=added_credential_name %}Added security key <strong>{{ name }}</strong>.{% endblocktranslate %}
             </div>
             {% endif %}
 
             {% if removed_credential_name %}
             <div class="panel-footer">
-                Removed security key <strong>{{ removed_credential_name }}</strong>.
+                {% blocktranslate trimmed with name=removed_credential_name %}Removed security key <strong>{{ name }}</strong>.{% endblocktranslate %}
             </div>
             {% endif %}
 
             {% if enabled_totp %}
             <div class="panel-footer">
-                Successfully set up the Authenticator app.
+                {% translate "Successfully set up the Authenticator app." %}
             </div>
             {% endif %}
 
             {% if disabled_totp %}
             <div class="panel-footer">
-                Disabled the authenticator app.
+                {% translate "Disabled the authenticator app." %}
             </div>
             {% endif %}
         </div>
@@ -209,13 +221,13 @@
         <div class="panel panel-{{ my_projects_status }}">
             <div class="panel-body settings-block">
                     {% csrf_token %}
-                    <h2>My Projects</h2>
+                    <h2>{% translate "My Projects" %}</h2>
 
                     {% if ownerships or memberships %}
                     <table id="my-projects" class="table">
                         <tr>
-                            <th>Project</th>
-                            <th>My role</th>
+                            <th>{% translate "Project" %}</th>
+                            <th>{% translate "My role" %}</th>
                             <th></th>
                         </tr>
                         {% for project in ownerships %}
@@ -227,11 +239,11 @@
                                     </a>
                                 </div>
                             </td>
-                            <td>Owner</td>
+                            <td>{% translate "Owner" %}</td>
                             <td>
                                 <a
                                     href="{% url 'hc-project-settings' project.code %}"
-                                    class="pull-right">Settings</a>
+                                    class="pull-right">{% translate "Settings" %}</a>
                             </td>
                         </tr>
                         {% endfor %}
@@ -251,13 +263,13 @@
                                     href="#"
                                     data-name="{{ m.project }}"
                                     data-code="{{ m.project.code }}"
-                                    class="pull-right leave-project">Leave</a>
+                                    class="pull-right leave-project">{% translate "Leave" %}</a>
                             </td>
                         </tr>
                         {% endfor %}
                     </table>
                     {% else %}
-                        <p>You do not have any projects. Create one!</p>
+                        <p>{% translate "You do not have any projects. Create one!" %}</p>
                     {% endif %}
 
                     <a
@@ -265,12 +277,12 @@
                         href="#"
                         class="btn btn-default pull-right"
                         data-toggle="modal"
-                        data-target="#add-project-modal">Create a New Project</a>
+                        data-target="#add-project-modal">{% translate "Create a New Project" %}</a>
             </div>
 
             {% if left_project %}
             <div class="panel-footer">
-                Left project <strong>{{ left_project }}</strong>.
+                {% blocktranslate trimmed with name=left_project %}Left project <strong>{{ name }}</strong>.{% endblocktranslate %}
             </div>
             {% endif %}
         </div>
@@ -279,7 +291,7 @@
             <div id="tz-settings" class="panel-body settings-block">
                 <form method="post">
                     {% csrf_token %}
-                    <h2>Preferred Time Zone</h2>
+                    <h2>{% translate "Preferred Time Zone" %}</h2>
                     <select id="tz" name="tz" class="form-control" value="{{ profile.tz }}">
                         <option{% if profile.tz == "UTC" %} selected{% endif %}>UTC</option>
                         {% for tz in timezones %}
@@ -291,36 +303,41 @@
 
                     <br />
                     <p id="browser-tz-hint" class="hide">
-                        Tip: your browser's time zone is <b>FIXME</b>.
-                        <a href="#">Use it instead?</a>
+                        {% blocktranslate trimmed %}
+                            Tip: your browser's time zone is <b>FIXME</b>.
+                            <a href="#">Use it instead?</a>
+                        {% endblocktranslate %}
                     </p>
 
-                    <p>{% site_name %} will use your preferred time zone to:</p>
+                    <p>{% blocktranslate trimmed %}{{ site_name }} will use your preferred time zone to:{% endblocktranslate %}</p>
                     <ul>
-                        <li>Format dates and times here in the web interface.</li>
-                        <li>Format dates and times in monitoring alerts.</li>
+                        <li>{% translate "Format dates and times here in the web interface." %}</li>
+                        <li>{% translate "Format dates and times in monitoring alerts." %}</li>
                         <li>
-                            Deliver <a href="{% url 'hc-profile' %}">email reports</a>
-                            (if enabled) between 9:00 and 11:00 local time.
+                            {% url 'hc-profile' as profile_url %}
+                            {% blocktranslate trimmed with url=profile_url %}
+                                Deliver <a href="{{ url }}">email reports</a>
+                                (if enabled) between 9:00 and 11:00 local time.
+                            {% endblocktranslate %}
                         </li>
                     </ul>
                     <br />
-                    <button type="submit" class="btn btn-default pull-right">Save Changes</button>
+                    <button type="submit" class="btn btn-default pull-right">{% translate "Save Changes" %}</button>
                 </form>
             </div>
             {% if tz_updated %}
             <div class="panel-footer">
-                Time zone updated!
+                {% translate "Time zone updated!" %}
             </div>
             {% endif %}
         </div>
 
         <div class="panel panel-default">
             <div class="panel-body settings-block">
-                <h2>Close Account</h2>
-                <p>This will permanently remove your {{ site_name }} account.</p>
+                <h2>{% translate "Close Account" %}</h2>
+                <p>{% blocktranslate trimmed %}This will permanently remove your {{ site_name }} account.{% endblocktranslate %}</p>
                 <div class="text-right">
-                    <a href="{% url 'hc-close' %}" class="btn btn-remove">Close Account</a>
+                    <a href="{% url 'hc-close' %}" class="btn btn-remove">{% translate "Close Account" %}</a>
                 </div>
             </div>
         </div>
@@ -334,25 +351,27 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <button type="button" class="close" data-dismiss="modal">&times;</button>
-                    <h4>Leave This Project?</h4>
+                    <h4>{% translate "Leave This Project?" %}</h4>
                 </div>
                 <div class="modal-body">
                     <p>
-                        You are about to leave the project <strong id="leave-project-name"></strong>.
-                        You will lose access to its checks and integrations.
+                        {% blocktranslate trimmed %}
+                            You are about to leave the project <strong id="leave-project-name"></strong>.
+                            You will lose access to its checks and integrations.
+                        {% endblocktranslate %}
                     </p>
-                    <p>Are you sure?</p>
+                    <p>{% translate "Are you sure?" %}</p>
                     <input
                         type="hidden"
                         name="code"
                         id="leave-project-code" />
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">{% translate "Cancel" %}</button>
                     <button
                         type="submit"
                         name="leave_project"
-                        class="btn btn-danger">Leave Project</button>
+                        class="btn btn-danger">{% translate "Leave Project" %}</button>
                 </div>
             </div>
         </form>

@@ -1,12 +1,12 @@
 {% extends "base_bare.html" %}
-{% load hc_extras %}
+{% load hc_extras i18n %}
 
-{% block title %}Unsubscribed{% endblock %}
+{% block title %}{% translate "Unsubscribed" %}{% endblock %}
 
 {% block content %}
-<h1>Unsubscribed</h1>
+<h1>{% translate "Unsubscribed" %}</h1>
 <p>
-    Your email address has been unsubscribed from
-    {{ site_name }} reports.
+    {% blocktranslate trimmed %}Your email address has been unsubscribed from
+    {{ site_name }} reports.{% endblocktranslate %}
 </p>
 {% endblock %}

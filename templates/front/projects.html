@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load compress static hc_extras %}
+{% load compress static hc_extras i18n %}
 
 {% block title %}{{ site_name }}{% endblock %}
 {% block favicon %}
@@ -15,7 +15,7 @@
 <div class="row">
     <div class="col-sm-12">
         <h1 class="settings-title">
-            My Projects
+            {% translate "My Projects" %}
         </h1>
 
         <div id="project-selector" class="row">
@@ -29,8 +29,8 @@
                         </div>
                         <h4>{{ project }}</h4>
                         <div>
-                            {{ project.n_checks }} check{{ project.n_checks|pluralize }},
-                            {{ project.n_channels }} integration{{ project.n_channels|pluralize }}
+                            {% blocktranslate trimmed count counter=project.n_checks %}{{ counter }} check{% plural %}{{ counter }} checks{% endblocktranslate %},
+                            {% blocktranslate trimmed count counter=project.n_channels %}{{ counter }} integration{% plural %}{{ counter }} integrations{% endblocktranslate %}
                         </div>
                         <div class="text-muted">
                             {{ project.owner_email }}
@@ -44,7 +44,7 @@
             <div class="col-sm-6 col-md-4">
                 <a id="add-project" href="#" data-toggle="modal" data-target="#add-project-modal">
                     <div class="panel project">
-                        New Project&hellip;
+                        {% blocktranslate trimmed %}New Project&hellip;{% endblocktranslate %}
                     </div>
                 </a>
             </div>

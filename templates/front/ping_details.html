@@ -1,26 +1,26 @@
-{% load humanize hc_extras  %}
+{% load humanize hc_extras i18n %}
 
 <div class="modal-body">
-    <h3>Ping #{{ ping.n }}
+    <h3>{% blocktranslate trimmed with n=ping.n %}Ping #{{ n }}{% endblocktranslate %}
         {% if ping.kind == "ign" %}
-        <span class="text-muted">(ignored)</span>
+        <span class="text-muted">{% translate "(ignored)" %}</span>
         {% elif ping.exitstatus > 0 %}
-        <span class="text-danger">(failure, exit status {{ ping.exitstatus }})</span>
+        <span class="text-danger">{% blocktranslate trimmed with status=ping.exitstatus %}(failure, exit status {{ status }}){% endblocktranslate %}</span>
         {% elif ping.exitstatus == 0 %}
-        <span class="text-success">(exit status 0)</span>
+        <span class="text-success">{% translate "(exit status 0)" %}</span>
         {% elif ping.kind == "fail" %}
-        <span class="text-danger">(received via the <code>/fail</code> endpoint)</span>
+        <span class="text-danger">{% blocktranslate trimmed %}(received via the <code>/fail</code> endpoint){% endblocktranslate %}</span>
         {% elif ping.kind == "start" %}
-        <span class="text-success">(received via the <code>/start</code> endpoint)</span>
+        <span class="text-success">{% blocktranslate trimmed %}(received via the <code>/start</code> endpoint){% endblocktranslate %}</span>
         {% elif ping.kind == "log" %}
-        <span class="text-muted">(received via the <code>/log</code> endpoint)</span>
+        <span class="text-muted">{% blocktranslate trimmed %}(received via the <code>/log</code> endpoint){% endblocktranslate %}</span>
         {% endif %}
     </h3>
 
     <div class="row">
         <div class="col-sm-12">
             <p>
-                <strong>Time Received</strong>
+                <strong>{% translate "Time Received" %}</strong>
                 <code>{{ ping.created.isoformat }}</code>
                 <div class="times" data-dt="{{ ping.created|timestamp }}">
                     {% for tz in tz_switches %}
@@ -35,12 +35,12 @@
 
         <div class="col-sm-6">
             <p>
-                <strong>Source</strong>
+                <strong>{% translate "Source" %}</strong>
                 {% if ping.scheme == "email" %}
                 {{ ping.ua }}
                 {% else %}
                     {{ ping.scheme|upper }} {{ ping.method|upper }}
-                    {% if ping.remote_addr %}from {{ ping.remote_addr }}{% endif %}
+                    {% if ping.remote_addr %}{% blocktranslate trimmed with addr=ping.remote_addr %}from {{ addr }}{% endblocktranslate %}{% endif %}
                 {% endif %}
             </p>
         </div>
@@ -48,7 +48,7 @@
         {% if ping.duration %}
         <div class="col-sm-6">
             <p>
-                <strong>Duration</strong>
+                <strong>{% translate "Duration" %}</strong>
                 <span class="ic-timer"></span> {{ ping.duration|hms }}
             </p>
         </div>
@@ -57,7 +57,7 @@
         {% if ping.rid %}
         <div class="col-sm-6">
             <p>
-                <strong>Run ID</strong>
+                <strong>{% translate "Run ID" %}</strong>
                 <span>{{ ping.rid }}</span>
             </p>
         </div>
@@ -66,7 +66,7 @@
         {% if ping.scheme != "email" %}
         <div class="col-sm-12">
             <p>
-                <strong>User Agent</strong>
+                <strong>{% translate "User Agent" %}</strong>
                 <span class="ua">{{ ping.ua }}</span>
             </p>
         </div>
@@ -75,7 +75,7 @@
         {% if subject %}
         <div class="col-sm-12">
             <p>
-                <strong>Subject</strong>
+                <strong>{% translate "Subject" %}</strong>
                 <span>{{ subject }}</span>
             </p>
         </div>
@@ -83,22 +83,21 @@
     </div>
 
     {% if ping.has_body %}
-        <h4>Request Body</h4>
+        <h4>{% translate "Request Body" %}</h4>
 
         {% if ping.object_size and not body %}
             <p class="alert alert-info">
-                The request body data is not yet available,
-                please check back later.
+                {% blocktranslate trimmed %}The request body data is not yet available, please check back later.{% endblocktranslate %}
             </p>
         {% else %}
             {% if plain or html %}
             <ul class="nav nav-pills">
                 <li>
-                    <a href="#email-body-raw" data-toggle="tab">Raw Message</a>
+                    <a href="#email-body-raw" data-toggle="tab">{% translate "Raw Message" %}</a>
                 </li>
                 {% if plain %}
                 <li{% if active == 'plain' %} class="active"{% endif %}>
-                    <a href="#email-body-plain" data-toggle="tab">Text</a>
+                    <a href="#email-body-plain" data-toggle="tab">{% translate "Text" %}</a>
                 </li>
                 {% endif %}
                 {% if html %}
@@ -128,7 +127,7 @@
             <pre>{{ body|ansi }}</pre>
             {% endif %}
             <p class="download">
-                <a href="{% url 'hc-ping-body' check.code ping.n %}">Download Original</a>
+                <a href="{% url 'hc-ping-body' check.code ping.n %}">{% translate "Download Original" %}</a>
             </p>
         {% endif %}
     {% endif %}

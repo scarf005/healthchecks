@@ -1,16 +1,17 @@
 {% extends "base_bare.html" %}
+{% load i18n %}
 
-{% block title %}Unsubscribe{% endblock %}
+{% block title %}{% translate "Unsubscribe" %}{% endblock %}
 
 {% block content %}
-<p>Please press the button below to unsubscribe:</p>
+<p>{% translate "Please press the button below to unsubscribe:" %}</p>
 <br />
 <form id="form" method="post">
     <input
         id="submit-btn"
         type="submit"
         class="btn btn-lg btn-primary"
-        value="Unsubscribe">
+        value="{% translate "Unsubscribe" %}">
 </form>
 
 {% if autosubmit %}

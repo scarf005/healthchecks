@@ -1,31 +1,31 @@
 {% extends "base.html" %}
-{% load compress static hc_extras %}
+{% load compress static hc_extras i18n %}
 
 {% block content %}
 
 <div class="row">
 <form class="col-sm-6 col-sm-offset-3" method="post">
-    <h1>Set Up Authenticator App</h1>
+    <h1>{% translate "Set Up Authenticator App" %}</h1>
 
-    <p>{% site_name %} supports time-based one-time passwords (TOTP) as a
+    <p>{% blocktranslate trimmed %}{{ site_name }} supports time-based one-time passwords (TOTP) as a
         second authentication factor. To use this method, you will need
-        an authenticator app on your phone.
+        an authenticator app on your phone.{% endblocktranslate %}
     </p>
 
     {% csrf_token %}
     <div class="spacer"></div>
     <p class="add-totp-step">
-        <strong>Step 1.</strong>
+        {% blocktranslate trimmed %}<strong>Step 1.</strong>
         Scan the QR code below using your authentication app, or enter
-        the secret key manually.
+        the secret key manually.{% endblocktranslate %}
     </p>
 
-    <p>Secret key: <code class="totp-secret">{{ secret }}</code></p>
+    <p>{% blocktranslate trimmed %}Secret key: <code class="totp-secret">{{ secret }}</code>{% endblocktranslate %}</p>
     <img src="{{ qr_data_uri }}" />
 
     <p class="add-totp-step">
-        <strong>Step 2.</strong>
-        Enter the six-digit code from your authenticator app below.
+        {% blocktranslate trimmed %}<strong>Step 2.</strong>
+        Enter the six-digit code from your authenticator app below.{% endblocktranslate %}
     </p>
 
     <div class="form-group {{ form.code.css_classes }}">
@@ -33,8 +33,8 @@
             type="text"
             name="code"
             pattern="[0-9]{6}"
-            title="six-digit code"
-            placeholder="6-digit number"
+            title="{% translate "six-digit code" %}"
+            placeholder="{% translate "6-digit number" %}"
             class="form-control input-lg" />
         {% if form.code.errors %}
         <div class="help-block">
@@ -48,7 +48,7 @@
             class="btn btn-primary"
             type="submit"
             name=""
-            value="Continue">
+            value="{% translate "Continue" %}">
     </div>
 </form>
 </div>

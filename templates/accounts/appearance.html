@@ -1,13 +1,13 @@
 {% extends "base.html" %}
-{% load compress hc_extras static tz %}
+{% load compress hc_extras i18n static tz %}
 
-{% block title %}Account Settings - {{ site_name }}{% endblock %}
+{% block title %}{% translate "Account Settings" %} - {{ site_name }}{% endblock %}
 
 {% block content %}
 <div class="row">
     <div class="col-sm-12">
         <h1 class="settings-title">
-            Settings
+            {% translate "Settings" %}
             <small>{{ request.user.email }}</small>
         </h1>
     </div>
@@ -16,12 +16,12 @@
 <div class="row">
     <div class="col-sm-3">
         <ul class="nav nav-pills nav-stacked">
-            <li><a href="{% url 'hc-profile' %}">Account</a></li>
-            <li class="active"><a href="{% url 'hc-appearance' %}">Appearance</a></li>
+            <li><a href="{% url 'hc-profile' %}">{% translate "Account" %}</a></li>
+            <li class="active"><a href="{% url 'hc-appearance' %}">{% translate "Appearance" %}</a></li>
             {% if show_pricing %}
-            <li><a href="{% url 'hc-billing' %}">Billing</a></li>
+            <li><a href="{% url 'hc-billing' %}">{% translate "Billing" %}</a></li>
             {% endif %}
-            <li><a href="{% url 'hc-notifications' %}">Email Reports</a></li>
+            <li><a href="{% url 'hc-notifications' %}">{% translate "Email Reports" %}</a></li>
         </ul>
     </div>
 
@@ -30,14 +30,14 @@
             <div class="panel-body settings-block">
                 <form method="post">
                     {% csrf_token %}
-                    <h2>Theme</h2>
+                    <h2>{% translate "Theme" %}</h2>
 
                     <div class="row">
                         <div class="col-sm-4 theme">
                             <label for="theme-light">
                                 <img
                                     src="{% static 'img/theme-light.png' %}"
-                                    alt="Light theme preview">
+                                    alt="{% translate "Light theme preview" %}">
                             </label>
 
                             <label class="radio-container">
@@ -48,14 +48,14 @@
                                     value=""
                                     {% if profile.theme != "dark" %} checked {% endif %}>
                                 <span class="radiomark"></span>
-                                Light
+                                {% translate "Light" %}
                             </label>
                         </div>
                         <div class="col-sm-4 theme">
                             <label for="theme-dark">
                                 <img
                                     src="{% static 'img/theme-dark.png' %}"
-                                    alt="Dark theme preview">
+                                    alt="{% translate "Dark theme preview" %}">
                             </label>
 
                             <label class="radio-container">
@@ -66,14 +66,14 @@
                                     value="dark"
                                     {% if profile.theme == "dark" %} checked {% endif %}>
                                 <span class="radiomark"></span>
-                                Dark
+                                {% translate "Dark" %}
                             </label>
                         </div>
                         <div class="col-sm-4 theme">
                             <label for="theme-system">
                                 <img
                                     src="{% static 'img/theme-system.png' %}"
-                                    alt="System theme preview">
+                                    alt="{% translate "System theme preview" %}">
                             </label>
 
                             <label class="radio-container">
@@ -84,7 +84,7 @@
                                     value="system"
                                     {% if profile.theme == "system" %} checked {% endif %}>
                                 <span class="radiomark"></span>
-                                System
+                                {% translate "System" %}
                             </label>
                         </div>
                     </div>
@@ -92,7 +92,7 @@
             </div>
             {% if status == "info" %}
             <div class="panel-footer">
-                Your settings have been updated!
+                {% translate "Your settings have been updated!" %}
             </div>
             {% endif %}
         </div>
@@ -101,10 +101,25 @@
             <div class="panel-body settings-block">
                 <form method="post">
                     {% csrf_token %}
-                    <h2>Date Format</h2>
+                    <h2>{% translate "Date Format" %}</h2>
                     <select id="date-format" name="date_format" class="form-control">
                         <option value="default"{% if profile.date_format == "default" %} selected{% endif %}>Jan 15, 2025, 12:34</option>
                         <option value="iso"{% if profile.date_format == "iso" %} selected{% endif %}>2025-01-15 12:34 (ISO 8601)</option>
+                    </select>
+                </form>
+            </div>
+        </div>
+
+        <div class="panel panel-default">
+            <div class="panel-body settings-block">
+                <form method="post">
+                    {% csrf_token %}
+                    <h2>{% translate "Language" %}</h2>
+                    <select id="language" name="language" class="form-control">
+                        <option value=""{% if not profile.language %} selected{% endif %}>{% translate "Browser default" %}</option>
+                        {% for code, name in LANGUAGES %}
+                        <option value="{{ code }}"{% if profile.language == code %} selected{% endif %}>{{ name }}</option>
+                        {% endfor %}
                     </select>
                 </form>
             </div>

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% load compress hc_extras static %}
+{% load compress hc_extras i18n static %}
 
-{% block title %}Log In - {{ site_name }}{% endblock %}
+{% block title %}{% translate "Log In" %} - {{ site_name }}{% endblock %}
 
 {% block description %}{% endblock %}
 
@@ -15,17 +15,17 @@
         {% if account_closed %}
         <div class="alert alert-info">
             <p>
-                <strong>Account closed.</strong>
-                Your account has been closed and its associated data has been deleted.
+                <strong>{% translate "Account closed." %}</strong>
+                {% translate "Your account has been closed and its associated data has been deleted." %}
             </p>
         </div>
         {% endif %}
 
-        <h1>Log In to {{ site_name }}</h1>
+        <h1>{% blocktranslate trimmed %}Log In to {{ site_name }}{% endblocktranslate %}</h1>
         {% if bad_link %}
         <div class="alert alert-warning">
-            <p>The login link you just used is either incorrect or expired.</p>
-            <p>Please use the form below to request a fresh login link.</p>
+            <p>{% translate "The login link you just used is either incorrect or expired." %}</p>
+            <p>{% translate "Please use the form below to request a fresh login link." %}</p>
         </div>
         {% endif %}
 
@@ -40,7 +40,7 @@
                         {% for e in magic_form.identity.errors %}{{ e }}{% endfor %}
                     </p>
                     {% else %}
-                    <p>Enter your <strong>email address</strong>.</p>
+                    <p>{% blocktranslate trimmed %}Enter your <strong>email address</strong>.{% endblocktranslate %}</p>
                     {% endif %}
 
                     <input
@@ -52,19 +52,19 @@
                         autocomplete="email">
 
                     <p id="link-instruction">
-                        We will email you a magic log in link.
+                        {% translate "We will email you a magic log in link." %}
                     </p>
 
                     <button type="submit" class="btn btn-lg btn-primary btn-block">
-                        Email Me a Link
+                        {% translate "Email Me a Link" %}
                     </button>
                 </form>
-                <div id="login-sep" class="hidden-xs"><div>or</div></div>
+                <div id="login-sep" class="hidden-xs"><div>{% translate "or" %}</div></div>
             </div>
 
             <div class="col-xs-12 visible-xs-block">
                 <div id="xs-login-sep">
-                    <div>or</div>
+                    <div>{% translate "or" %}</div>
                 </div>
             </div>
             {% endif %}
@@ -77,10 +77,10 @@
                     {% if form.non_field_errors %}
                         <p class="text-danger">{{ form.non_field_errors|join:"" }}</p>
                     {% elif form.errors %}
-                        <p class="text-danger">Incorrect email or password.</p>
+                        <p class="text-danger">{% translate "Incorrect email or password." %}</p>
                     {% else %}
                     <p>
-                        Enter your <strong>email address</strong> and <strong>password</strong>.
+                        {% blocktranslate trimmed %}Enter your <strong>email address</strong> and <strong>password</strong>.{% endblocktranslate %}
                     </p>
                     {% endif %}
 
@@ -97,14 +97,14 @@
                         type="password"
                         class="form-control input-lg"
                         name="password"
-                        placeholder="your password">
+                        placeholder="{% translate "your password" %}">
 
                     <p id="forgot-password">
-                        <a href="#" data-toggle="modal" data-target="#lost-password-modal">Lost your password?</a>
+                        <a href="#" data-toggle="modal" data-target="#lost-password-modal">{% translate "Lost your password?" %}</a>
                     </p>
 
                     <button type="submit" class="btn btn-lg btn-primary btn-block">
-                        Log In
+                        {% translate "Log In" %}
                     </button>
                 </form>
             </div>
@@ -121,30 +121,31 @@
         <div class="modal-content">
             <div class="modal-header">
                 <button type="button" class="close" data-dismiss="modal">&times;</button>
-                <h4>Lost Password?</h4>
+                <h4>{% translate "Lost Password?" %}</h4>
             </div>
             <div class="modal-body">
                 <p>
-                    If you need to reset your password, please do the following:
+                    {% translate "If you need to reset your password, please do the following:" %}
                 </p>
                 <ol>
-                    <li>Log in using the <strong>Email Me a Link</strong> method.</li>
+                    <li>{% blocktranslate trimmed %}Log in using the <strong>Email Me a Link</strong> method.{% endblocktranslate %}</li>
                     <li>
-                        Once in your account, go to
+                        {% blocktranslate trimmed %}Once in your account, go to
                         <strong>Account Settings › Set Password</strong>
-                        to set a new password.
+                        to set a new password.{% endblocktranslate %}
                     </li>
                 </ol>
                 {% if support_email %}
+                {% obfuscated_support_email as support_email_obf %}
                 <p>
-                    Please contact us at
-                    <a href="mailto:{% obfuscated_support_email %}">{% obfuscated_support_email %}</a>
-                    in case you need assistance!
+                    {% blocktranslate trimmed %}Please contact us at
+                    <a href="mailto:{{ support_email_obf }}">{{ support_email_obf }}</a>
+                    in case you need assistance!{% endblocktranslate %}
                 </p>
                 {% endif %}
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-default" data-dismiss="modal">Got it</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">{% translate "Got it" %}</button>
             </div>
         </div>
     </div>

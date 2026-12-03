@@ -1,7 +1,7 @@
 {% extends "base_project.html" %}
-{% load compress humanize static hc_extras %}
+{% load compress humanize static hc_extras i18n %}
 
-{% block title %}Integrations - {{ site_name }}{% endblock %}
+{% block title %}{% translate "Integrations" %} - {{ site_name }}{% endblock %}
 
 
 {% block content %}
@@ -19,10 +19,10 @@
     <table class="table channels-table {% if rw %}rw{% endif %}">
         <tr>
             <th></th>
-            <th class="th-name">Name, Details</th>
-            <th class="th-checks">Assigned Checks</th>
-            <th>Status</th>
-            <th>Last Notification</th>
+            <th class="th-name">{% translate "Name, Details" %}</th>
+            <th class="th-checks">{% translate "Assigned Checks" %}</th>
+            <th>{% translate "Status" %}</th>
+            <th>{% translate "Last Notification" %}</th>
             <th></th>
         </tr>
         {% for ch in channels %}
@@ -35,7 +35,7 @@
                     {% if ch.name %}
                     {{ ch.name }}
                     {% else %}
-                    <div class="unnamed">unnamed</div>
+                    <div class="unnamed">{% translate "unnamed" %}</div>
                     {% endif %}
                     <div class="channel-details-mini">
                     {% include "front/channel_description.html" with ch=ch %}
@@ -46,42 +46,42 @@
                 <div class="edit-checks"
                      data-url="{% url 'hc-channel-checks' ch.code %}"
                      data-toggle="tooltip"
-                     title="Click to change assigned checks">
-                     {{ ch.n_checks }} of {{ num_checks }}
+                     title="{% translate "Click to change assigned checks" %}">
+                     {% blocktranslate trimmed with n_checks=ch.n_checks %}{{ n_checks }} of {{ num_checks }}{% endblocktranslate %}
                 </div>
             </td>
             <td>
                 {% if ch.disabled %}
-                    <span class="label label-danger">Disabled</span>
+                    <span class="label label-danger">{% translate "Disabled" %}</span>
                 {% elif ch.kind == "email" and not ch.email_verified %}
-                    <span class="label label-default">Unconfirmed</span>
+                    <span class="label label-default">{% translate "Unconfirmed" %}</span>
                 {% else %}
-                    Ready to deliver
+                    {% translate "Ready to deliver" %}
                 {% endif %}
             </td>
             <td>
                 {% if ch.last_notify %}
                     {% if ch.last_error %}
                     <span class="text-danger" data-toggle="tooltip" title="{{ ch.last_error }}">
-                        <strong>Failed</strong>, {{ ch.last_notify|naturaltime }}
+                        {% blocktranslate trimmed with notify_time=ch.last_notify|naturaltime %}<strong>Failed</strong>, {{ notify_time }}{% endblocktranslate %}
                     </span>
                     {% else %}
-                    Delivered, {{ ch.last_notify|naturaltime }}
+                    {% blocktranslate trimmed with notify_time=ch.last_notify|naturaltime %}Delivered, {{ notify_time }}{% endblocktranslate %}
                     {% endif %}
                 {% else %}
-                Never
+                {% translate "Never" %}
                 {% endif %}
                 {% if ch.kind == "sms" or ch.kind == "whatsapp" %}
-                    <p>Used {{ profile.sms_sent_this_month }} of {{ profile.sms_limit }} sends this month.</p>
+                    <p>{% blocktranslate trimmed with sent=profile.sms_sent_this_month limit=profile.sms_limit %}Used {{ sent }} of {{ limit }} sends this month.{% endblocktranslate %}</p>
                 {% endif %}
                 {% if ch.kind == "call" %}
-                    <p>Used {{ profile.calls_sent_this_month }} of {{ profile.call_limit }} phone calls this month.</p>
+                    <p>{% blocktranslate trimmed with sent=profile.calls_sent_this_month limit=profile.call_limit %}Used {{ sent }} of {{ limit }} phone calls this month.{% endblocktranslate %}</p>
                 {% endif %}
             </td>
             <td class="actions">
                 {% if ch.is_editable and rw %}
                 <a class="btn btn-sm btn-default" href="{% url 'hc-edit-channel' ch.code %}">
-                    {% if ch.kind == "email" and ch.disabled %}Fix&hellip;{% else %}Edit{% endif %}
+                    {% if ch.kind == "email" and ch.disabled %}{% blocktranslate trimmed %}Fix&hellip;{% endblocktranslate %}{% else %}{% translate "Edit" %}{% endif %}
                 </a>
                 {% endif %}
                 <form action="{% url 'hc-channel-test' ch.code %}" method="post">
@@ -89,9 +89,9 @@
                     <button
                         class="btn btn-sm btn-default"
                         data-toggle="tooltip"
-                        title="Send a test notification using this integration"
+                        title="{% translate "Send a test notification using this integration" %}"
                         type="submit">
-                        Test!
+                        {% translate "Test!" %}
                     </button>
                 </form>
                 {% if rw %}
@@ -109,37 +109,37 @@
     </table>
     {% else %}
         <div class="alert alert-danger">
-            <p> The project "{{ project }}" does not have any integrations
-                set up yet.
+            <p> {% blocktranslate trimmed %}The project "{{ project }}" does not have any integrations
+                set up yet.{% endblocktranslate %}
             </p>
-            <p>With no configured integrations, {{ site_name }}
+            <p>{% blocktranslate trimmed %}With no configured integrations, {{ site_name }}
                 <strong>will not send any notifications</strong>
-                when checks change state.
+                when checks change state.{% endblocktranslate %}
             </p>
         </div>
     {% endif %}
 
 
     {% if rw %}
-    <h1 class="ai-title">Add More</h1>
+    <h1 class="ai-title">{% translate "Add More" %}</h1>
     <ul class="add-integration">
         <li>
             <img src="{% static 'img/email.png' %}"
-                class="icon" alt="Email icon" />
+                class="icon" alt="{% translate "Email icon" %}" />
 
-            <h2>Email</h2>
-            <p>Get an email message when a check goes up or down.</p>
-            <a href="{% url 'hc-add-email' project.code %}" class="btn btn-primary">Add Integration</a>
+            <h2>{% translate "Email" %}</h2>
+            <p>{% translate "Get an email message when a check goes up or down." %}</p>
+            <a href="{% url 'hc-add-email' project.code %}" class="btn btn-primary">{% translate "Add Integration" %}</a>
         </li>
 
         {% if enable_webhooks %}
         <li>
             <img src="{% static 'img/webhook.png' %}"
-                class="icon" alt="Webhook icon" />
+                class="icon" alt="{% translate "Webhook icon" %}" />
 
-            <h2>Webhook</h2>
-            <p>Receive an HTTP callback when a check goes down.</p>
-            <a href="{% url 'hc-add-webhook' project.code %}" class="btn btn-primary">Add Integration</a>
+            <h2>{% translate "Webhook" %}</h2>
+            <p>{% translate "Receive an HTTP callback when a check goes down." %}</p>
+            <a href="{% url 'hc-add-webhook' project.code %}" class="btn btn-primary">{% translate "Add Integration" %}</a>
         </li>
         {% endif %}
 
@@ -149,8 +149,8 @@
                  class="icon" alt="Apprise icon" />
 
             <h2>Apprise</h2>
-            <p>Receive instant push notifications using Apprise; see <a href="https://github.com/caronc/apprise#popular-notification-services" >all of the supported services here</a>.</p>
-            <a href="{% url 'hc-add-apprise' project.code %}" class="btn btn-primary">Add Integration</a>
+            <p>{% blocktranslate trimmed %}Receive instant push notifications using Apprise; see <a href="https://github.com/caronc/apprise#popular-notification-services" >all of the supported services here</a>.{% endblocktranslate %}</p>
+            <a href="{% url 'hc-add-apprise' project.code %}" class="btn btn-primary">{% translate "Add Integration" %}</a>
         </li>
         {% endif %}
 
@@ -160,8 +160,8 @@
                  class="icon" alt="Discord icon" />
 
             <h2>Discord</h2>
-            <p>Cross-platform voice and text chat app designed for gamers.</p>
-            <a href="{% url 'hc-add-discord' project.code %}" class="btn btn-primary">Add Integration</a>
+            <p>{% translate "Cross-platform voice and text chat app designed for gamers." %}</p>
+            <a href="{% url 'hc-add-discord' project.code %}" class="btn btn-primary">{% translate "Add Integration" %}</a>
         </li>
         {% endif %}
 
@@ -169,30 +169,30 @@
         <li>
             <img src="{% static 'img/github.png' %}" class="icon kind-github" alt="GitHub icon" />
             <h2>GitHub Issues</h2>
-            <p> Create a GitHub issue when a check goes down.</p>
-            <a href="{% url 'hc-add-github' project.code %}" class="btn btn-primary">Add Integration</a>
+            <p> {% translate "Create a GitHub issue when a check goes down." %}</p>
+            <a href="{% url 'hc-add-github' project.code %}" class="btn btn-primary">{% translate "Add Integration" %}</a>
         </li>
         {% endif %}
 
         <li>
             <img src="{% static 'img/googlechat.png' %}" class="icon" alt="Google Chat icon" />
             <h2>Google Chat</h2>
-            <p>Google's communication tool for teams, successor of Hangouts.</p>
-            <a href="{% url 'hc-add-googlechat' project.code %}" class="btn btn-primary">Add Integration</a>
+            <p>{% blocktranslate trimmed %}Google's communication tool for teams, successor of Hangouts.{% endblocktranslate %}</p>
+            <a href="{% url 'hc-add-googlechat' project.code %}" class="btn btn-primary">{% translate "Add Integration" %}</a>
         </li>
 
         <li>
             <img src="{% static 'img/gotify.png' %}" class="icon" alt="Gotify icon" />
             <h2>Gotify</h2>
-            <p> Self-hosted push notification service.</p>
-            <a href="{% url 'hc-add-gotify' project.code %}" class="btn btn-primary">Add Integration</a>
+            <p> {% translate "Self-hosted push notification service." %}</p>
+            <a href="{% url 'hc-add-gotify' project.code %}" class="btn btn-primary">{% translate "Add Integration" %}</a>
         </li>
 
         <li>
-            <img src="{% static 'img/group.png' %}" class="icon" alt="Group icon" />
-            <h2>Group</h2>
-            <p> Deliver to multiple integrations at once.</p>
-            <a href="{% url 'hc-add-group' project.code %}" class="btn btn-primary">Add Integration</a>
+            <img src="{% static 'img/group.png' %}" class="icon" alt="{% translate "Group icon" %}" />
+            <h2>{% translate "Group" %}</h2>
+            <p> {% translate "Deliver to multiple integrations at once." %}</p>
+            <a href="{% url 'hc-add-group' project.code %}" class="btn btn-primary">{% translate "Add Integration" %}</a>
         </li>
 
         {% if enable_matrix %}
@@ -201,8 +201,8 @@
                  class="icon kind-matrix" alt="Matrix icon" />
 
             <h2>Matrix</h2>
-            <p>Post notifications to a Matrix room.</p>
-            <a href="{% url 'hc-add-matrix' project.code %}" class="btn btn-primary">Add Integration</a>
+            <p>{% translate "Post notifications to a Matrix room." %}</p>
+            <a href="{% url 'hc-add-matrix' project.code %}" class="btn btn-primary">{% translate "Add Integration" %}</a>
         </li>
         {% endif %}
 
@@ -212,8 +212,8 @@
                 class="icon kind-mattermost" alt="Mattermost icon" />
 
             <h2>Mattermost</h2>
-            <p>High Trust Messaging for the Enterprise.</p>
-            <a href="{% url 'hc-add-mattermost' project.code %}" class="btn btn-primary">Add Integration</a>
+            <p>{% translate "High Trust Messaging for the Enterprise." %}</p>
+            <a href="{% url 'hc-add-mattermost' project.code %}" class="btn btn-primary">{% translate "Add Integration" %}</a>
         </li>
         {% endif %}
 
@@ -223,8 +223,8 @@
                 class="icon" alt="Microsoft Teams" />
 
             <h2>Microsoft Teams</h2>
-            <p>Chat and collaboration platform for Microsoft Office 365 customers.</p>
-            <a href="{% url 'hc-add-msteams' project.code %}" class="btn btn-primary">Add Integration</a>
+            <p>{% translate "Chat and collaboration platform for Microsoft Office 365 customers." %}</p>
+            <a href="{% url 'hc-add-msteams' project.code %}" class="btn btn-primary">{% translate "Add Integration" %}</a>
         </li>
         {% endif %}
 
@@ -233,8 +233,8 @@
                 class="icon kind-ntfy" alt="ntfy" />
 
             <h2>ntfy</h2>
-            <p>Send push notifications to your phone or desktop via PUT/POST.</p>
-            <a href="{% url 'hc-add-ntfy' project.code %}" class="btn btn-primary">Add Integration</a>
+            <p>{% translate "Send push notifications to your phone or desktop via PUT/POST." %}</p>
+            <a href="{% url 'hc-add-ntfy' project.code %}" class="btn btn-primary">{% translate "Add Integration" %}</a>
         </li>
 
         {% if enable_opsgenie %}
@@ -243,8 +243,8 @@
                 class="icon" alt="Opsgenie icon" />
 
             <h2>Opsgenie</h2>
-            <p> Alerting &amp; Incident Management Solution for Dev &amp; Ops.</p>
-            <a href="{% url 'hc-add-opsgenie' project.code %}" class="btn btn-primary">Add Integration</a>
+            <p> {% blocktranslate trimmed %}Alerting &amp; Incident Management Solution for Dev &amp; Ops.{% endblocktranslate %}</p>
+            <a href="{% url 'hc-add-opsgenie' project.code %}" class="btn btn-primary">{% translate "Add Integration" %}</a>
         </li>
         {% endif %}
 
@@ -254,8 +254,8 @@
                 class="icon" alt="PagerDuty icon" />
 
             <h2>PagerDuty</h2>
-            <p>On-call scheduling, alerting, and incident tracking.</p>
-            <a href="{% url 'hc-add-pd' project.code %}" class="btn btn-primary">Add Integration</a>
+            <p>{% translate "On-call scheduling, alerting, and incident tracking." %}</p>
+            <a href="{% url 'hc-add-pd' project.code %}" class="btn btn-primary">{% translate "Add Integration" %}</a>
         </li>
         {% endif %}
 
@@ -265,19 +265,19 @@
                 class="icon" alt="PagerTree icon" />
 
             <h2>PagerTree</h2>
-            <p>DevOps Incident Management - On-Call Schedules, Alerts, &amp; Notifications.</p>
-            <a href="{% url 'hc-add-pagertree' project.code %}" class="btn btn-primary">Add Integration</a>
+            <p>{% blocktranslate trimmed %}DevOps Incident Management - On-Call Schedules, Alerts, &amp; Notifications.{% endblocktranslate %}</p>
+            <a href="{% url 'hc-add-pagertree' project.code %}" class="btn btn-primary">{% translate "Add Integration" %}</a>
         </li>
         {% endif %}
 
         {% if enable_call %}
         <li>
             <img src="{% static 'img/call.png' %}"
-                class="icon" alt="Phone icon" />
+                class="icon" alt="{% translate "Phone icon" %}" />
 
-            <h2>Phone Call</h2>
-            <p>Get a phone call when a check goes down.</p>
-            <a href="{% url 'hc-add-call' project.code %}" class="btn btn-primary">Add Integration</a>
+            <h2>{% translate "Phone Call" %}</h2>
+            <p>{% translate "Get a phone call when a check goes down." %}</p>
+            <a href="{% url 'hc-add-call' project.code %}" class="btn btn-primary">{% translate "Add Integration" %}</a>
         </li>
         {% endif %}
 
@@ -287,8 +287,8 @@
                 class="icon" alt="Prometheus icon" />
 
             <h2>Prometheus</h2>
-            <p>Export check and tag status values to Prometheus.</p>
-            <a href="{% url 'hc-add-prometheus' project.code %}" class="btn btn-primary">Add Integration</a>
+            <p>{% translate "Export check and tag status values to Prometheus." %}</p>
+            <a href="{% url 'hc-add-prometheus' project.code %}" class="btn btn-primary">{% translate "Add Integration" %}</a>
         </li>
         {% endif %}
 
@@ -298,8 +298,8 @@
                  class="icon" alt="Pushbullet icon" />
 
             <h2>Pushbullet</h2>
-            <p>Pushbullet connects your devices, making them feel like one.</p>
-            <a href="{% url 'hc-add-pushbullet' project.code %}" class="btn btn-primary">Add Integration</a>
+            <p>{% translate "Pushbullet connects your devices, making them feel like one." %}</p>
+            <a href="{% url 'hc-add-pushbullet' project.code %}" class="btn btn-primary">{% translate "Add Integration" %}</a>
         </li>
         {% endif %}
 
@@ -309,8 +309,8 @@
                  class="icon" alt="Pushover icon" />
 
             <h2>Pushover</h2>
-            <p>Receive instant push notifications on your phone or tablet.</p>
-            <a href="{% url 'hc-add-pushover' project.code %}" class="btn btn-primary">Add Integration</a>
+            <p>{% translate "Receive instant push notifications on your phone or tablet." %}</p>
+            <a href="{% url 'hc-add-pushover' project.code %}" class="btn btn-primary">{% translate "Add Integration" %}</a>
         </li>
         {% endif %}
 
@@ -320,19 +320,19 @@
                 class="icon" alt="Rocket.Chat icon" />
 
             <h2>Rocket.Chat</h2>
-            <p>Open-source communications platform for organizations with high data protection standards.</p>
-            <a href="{% url 'hc-add-rocketchat' project.code %}" class="btn btn-primary">Add Integration</a>
+            <p>{% translate "Open-source communications platform for organizations with high data protection standards." %}</p>
+            <a href="{% url 'hc-add-rocketchat' project.code %}" class="btn btn-primary">{% translate "Add Integration" %}</a>
         </li>
         {% endif %}
 
         {% if enable_shell %}
         <li>
             <img src="{% static 'img/shell.png' %}"
-                class="icon" alt="Shell icon" />
+                class="icon" alt="{% translate "Shell icon" %}" />
 
-            <h2>Shell Command</h2>
-            <p>Execute a local shell command when a check goes up or down.</p>
-            <a href="{% url 'hc-add-shell' project.code %}" class="btn btn-primary">Add Integration</a>
+            <h2>{% translate "Shell Command" %}</h2>
+            <p>{% translate "Execute a local shell command when a check goes up or down." %}</p>
+            <a href="{% url 'hc-add-shell' project.code %}" class="btn btn-primary">{% translate "Add Integration" %}</a>
         </li>
         {% endif %}
 
@@ -342,8 +342,8 @@
                 class="icon" alt="Signal icon" />
 
             <h2>Signal</h2>
-            <p>Get a Signal message when a check goes up or down.</p>
-            <a href="{% url 'hc-add-signal' project.code %}" class="btn btn-primary">Add Integration</a>
+            <p>{% translate "Get a Signal message when a check goes up or down." %}</p>
+            <a href="{% url 'hc-add-signal' project.code %}" class="btn btn-primary">{% translate "Add Integration" %}</a>
         </li>
         {% endif %}
 
@@ -353,11 +353,11 @@
                 class="icon" alt="Slack icon" />
 
             <h2>Slack</h2>
-            <p>A messaging app for teams.</p>
+            <p>{% translate "A messaging app for teams." %}</p>
             {% if enable_slack_btn %}
-            <a href="{% url 'hc-add-slack-btn' project.code %}" class="btn btn-primary">Add Integration</a>
+            <a href="{% url 'hc-add-slack-btn' project.code %}" class="btn btn-primary">{% translate "Add Integration" %}</a>
             {% else %}
-            <a href="{% url 'hc-add-slack' project.code %}" class="btn btn-primary">Add Integration</a>
+            <a href="{% url 'hc-add-slack' project.code %}" class="btn btn-primary">{% translate "Add Integration" %}</a>
             {% endif %}
         </li>
         {% endif %}
@@ -368,8 +368,8 @@
                 class="icon" alt="SMS icon" />
 
             <h2>SMS</h2>
-            <p>Get a text message to your phone when a check goes down.</p>
-            <a href="{% url 'hc-add-sms' project.code %}" class="btn btn-primary">Add Integration</a>
+            <p>{% translate "Get a text message to your phone when a check goes down." %}</p>
+            <a href="{% url 'hc-add-sms' project.code %}" class="btn btn-primary">{% translate "Add Integration" %}</a>
         </li>
         {% endif %}
 
@@ -378,9 +378,9 @@
             <img src="{% static 'img/spike.png' %}" class="icon" alt="Spike.sh icon" />
 
             <h2>Spike.sh</h2>
-            <p>Incident management with unlimited alerts and on-call schedules.</p>
+            <p>{% translate "Incident management with unlimited alerts and on-call schedules." %}</p>
 
-                <a href="{% url 'hc-add-spike' project.code %}" class="btn btn-primary">Add Integration</a>
+                <a href="{% url 'hc-add-spike' project.code %}" class="btn btn-primary">{% translate "Add Integration" %}</a>
         </li>
         {% endif %}
 
@@ -390,8 +390,8 @@
                  class="icon" alt="Telegram icon" />
 
             <h2>Telegram</h2>
-            <p>A messaging app with a focus on speed and security.</p>
-            <a href="{% url 'hc-add-telegram' %}" class="btn btn-primary">Add Integration</a>
+            <p>{% translate "A messaging app with a focus on speed and security." %}</p>
+            <a href="{% url 'hc-add-telegram' %}" class="btn btn-primary">{% translate "Add Integration" %}</a>
         </li>
         {% endif %}
 
@@ -401,8 +401,8 @@
                  class="icon" alt="Trello icon" />
 
             <h2>Trello</h2>
-            <p>Create a Trello card when a check goes down.</p>
-            <a href="{% url 'hc-add-trello' project.code %}" class="btn btn-primary">Add Integration</a>
+            <p>{% translate "Create a Trello card when a check goes down." %}</p>
+            <a href="{% url 'hc-add-trello' project.code %}" class="btn btn-primary">{% translate "Add Integration" %}</a>
         </li>
         {% endif %}
 
@@ -412,8 +412,8 @@
                 class="icon" alt="Splunk On-Call icon" />
 
             <h2>Splunk On-Call (VictorOps)</h2>
-            <p>On-call scheduling, alerting, and incident tracking.</p>
-            <a href="{% url 'hc-add-victorops' project.code %}" class="btn btn-primary">Add Integration</a>
+            <p>{% translate "On-call scheduling, alerting, and incident tracking." %}</p>
+            <a href="{% url 'hc-add-victorops' project.code %}" class="btn btn-primary">{% translate "Add Integration" %}</a>
         </li>
         {% endif %}
 
@@ -423,8 +423,8 @@
                 class="icon" alt="WhatsApp icon" />
 
             <h2>WhatsApp</h2>
-            <p>Get a WhatsApp message when a check goes up or down.</p>
-            <a href="{% url 'hc-add-whatsapp' project.code %}" class="btn btn-primary">Add Integration</a>
+            <p>{% translate "Get a WhatsApp message when a check goes up or down." %}</p>
+            <a href="{% url 'hc-add-whatsapp' project.code %}" class="btn btn-primary">{% translate "Add Integration" %}</a>
         </li>
         {% endif %}
 
@@ -434,17 +434,17 @@
                 class="icon" alt="Zulip icon" />
 
             <h2>Zulip</h2>
-            <p>Open-source group chat.</p>
-            <a href="{% url 'hc-add-zulip' project.code %}" class="btn btn-primary">Add Integration</a>
+            <p>{% translate "Open-source group chat." %}</p>
+            <a href="{% url 'hc-add-zulip' project.code %}" class="btn btn-primary">{% translate "Add Integration" %}</a>
         </li>
         {% endif %}
 
         <li class="link-to-github">
             <img src="{% static 'img/missing.png' %}"
-                 class="icon" alt="Suggest New Integration" />
+                 class="icon" alt="{% translate "Suggest New Integration" %}" />
             <p>
-                Your favorite service or notification method not listed? <br />
-                Please <a href="https://github.com/healthchecks/healthchecks/issues">file an issue on GitHub</a>!
+                {% blocktranslate trimmed %}Your favorite service or notification method not listed? <br />
+                Please <a href="https://github.com/healthchecks/healthchecks/issues">file an issue on GitHub</a>!{% endblocktranslate %}
             </p>
         </li>
 
@@ -468,23 +468,23 @@
                 <div class="modal-header">
                     <button type="button" class="close" data-dismiss="modal">&times;</button>
                     <h4>
-                        Remove this
+                        {% blocktranslate trimmed %}Remove this
                         <span class="remove-channel-kind">---</span>
-                        Integration?
+                        Integration?{% endblocktranslate %}
                     </h4>
                 </div>
                 <div class="modal-body">
-                    <p>You are about to remove this
+                    <p>{% blocktranslate trimmed %}You are about to remove this
                         <span class="remove-channel-kind">---</span>
-                    integration.
+                    integration.{% endblocktranslate %}
                     </p>
-                    <p>Once it's gone it's gone. But, if you change your
+                    <p>{% blocktranslate trimmed %}Once it's gone it's gone. But, if you change your
                     mind later, you can create a similar channel again.
-                    Do you want to continue?</p>
+                    Do you want to continue?{% endblocktranslate %}</p>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-danger">Remove</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">{% translate "Cancel" %}</button>
+                    <button type="submit" class="btn btn-danger">{% translate "Remove" %}</button>
                 </div>
             </div>
         </form>
@@ -503,12 +503,12 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <button type="button" class="close" data-dismiss="modal">&times;</button>
-                    <h4>Integration Details</h4>
+                    <h4>{% translate "Integration Details" %}</h4>
                 </div>
                 <div class="modal-body">
                     <div class="form-group">
                         <label class="col-sm-2 control-label">
-                            Name
+                            {% translate "Name" %}
                         </label>
                         <div class="col-sm-10">
                             <input
@@ -520,8 +520,8 @@
                                 class="input-name form-control" />
 
                             <span class="help-block">
-                                Give this integration a human-friendly name,
-                                so you can easily recognize it later.
+                                {% blocktranslate trimmed %}Give this integration a human-friendly name,
+                                so you can easily recognize it later.{% endblocktranslate %}
                             </span>
                         </div>
                     </div>
@@ -529,15 +529,15 @@
                     {% if ch.kind == "webhook" %}
                     {% with ch.down_webhook_spec as spec %}
                         {% if spec.url %}
-                            <p><strong>Execute on "down" events:</strong></p>
+                            <p><strong>{% translate 'Execute on "down" events:' %}</strong></p>
                             <pre>{{ spec.method }} {{ spec.url }}</pre>
                             {% if spec.body %}
-                                <p>Request Body</p>
+                                <p>{% translate "Request Body" %}</p>
                                 <pre>{{ spec.body }}</pre>
                             {% endif %}
 
                             {% if spec.headers %}
-                                <p>Request Headers</p>
+                                <p>{% translate "Request Headers" %}</p>
                                 <pre>{{ spec.headers|format_headers }}</pre>
                             {% endif %}
                         {% endif %}
@@ -545,15 +545,15 @@
 
                         {% with ch.up_webhook_spec as spec %}
                         {% if spec.url %}
-                            <p><strong>Execute on "up" events:</strong></p>
+                            <p><strong>{% translate 'Execute on "up" events:' %}</strong></p>
                             <pre>{{ spec.method }} {{ spec.url }}</pre>
                             {% if spec.body %}
-                                <p>Request Body</p>
+                                <p>{% translate "Request Body" %}</p>
                                 <pre>{{ spec.body }}</pre>
                             {% endif %}
 
                             {% if spec.headers %}
-                                <p>Request Headers</p>
+                                <p>{% translate "Request Headers" %}</p>
                                 <pre>{{ spec.headers|format_headers }}</pre>
                             {% endif %}
                         {% endif %}
@@ -563,24 +563,24 @@
 
                     {% if ch.kind == "shell" %}
                         {% if ch.shell.cmd_down %}
-                            <p><strong>Execute on "down" events:</strong></p>
+                            <p><strong>{% translate 'Execute on "down" events:' %}</strong></p>
                             <pre>{{ ch.shell.cmd_down }}</pre>
                         {% endif %}
 
                         {% if ch.shell.cmd_up %}
-                            <p><strong>Execute on "up" events:</strong></p>
+                            <p><strong>{% translate 'Execute on "up" events:' %}</strong></p>
                             <pre>{{ ch.shell.cmd_up }}</pre>
                         {% endif %}
                     {% endif %}
                 </div>
                 <div class="modal-footer">
                     {% if ch.kind == "webhook" %}
-                    <a class="btn btn-default pull-left" href="{% url 'hc-edit-channel' ch.code %}">Edit Webhook Parameters&hellip;</a>
+                    <a class="btn btn-default pull-left" href="{% url 'hc-edit-channel' ch.code %}">{% blocktranslate trimmed %}Edit Webhook Parameters&hellip;{% endblocktranslate %}</a>
                     {% elif ch.kind == "shell" %}
-                    <a class="btn btn-default pull-left" href="{% url 'hc-edit-channel' ch.code %}">Edit Command Parameters&hellip;</a>
+                    <a class="btn btn-default pull-left" href="{% url 'hc-edit-channel' ch.code %}">{% blocktranslate trimmed %}Edit Command Parameters&hellip;{% endblocktranslate %}</a>
                     {% endif %}
-                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Save</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">{% translate "Cancel" %}</button>
+                    <button type="submit" class="btn btn-primary">{% translate "Save" %}</button>
                 </div>
             </div>
         </form>

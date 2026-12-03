@@ -1,47 +1,47 @@
 {% extends "base_project.html" %}
-{% load compress static hc_extras %}
+{% load compress static hc_extras i18n %}
 
-{% block title %}Status Badges - {{ site_name }}{% endblock %}
+{% block title %}{% translate "Status Badges" %} - {{ site_name }}{% endblock %}
 
 {% block content %}
 <div id="status-badges" class="row">
     <div class="col-sm-12">
-        <h1>Status Badges</h1>
+        <h1>{% translate "Status Badges" %}</h1>
         <p>
-            {{ site_name }} provides status badges for each of the tags
+            {% blocktranslate trimmed %}{{ site_name }} provides status badges for each of the tags
             you have used. The badges have public, but hard-to-guess
             URLs. You can use them in your READMEs,
-            dashboards or status pages.
+            dashboards or status pages.{% endblocktranslate %}
         </p>
-        <p>Each badge can be in one of the following states:</p>
+        <p>{% translate "Each badge can be in one of the following states:" %}</p>
         <ul>
-            <li><strong>up</strong> – all matching checks are up.</li>
-            <li><strong>down</strong> – at least one check is currently down.</li>
+            <li>{% blocktranslate trimmed %}<strong>up</strong> – all matching checks are up.{% endblocktranslate %}</li>
+            <li>{% blocktranslate trimmed %}<strong>down</strong> – at least one check is currently down.{% endblocktranslate %}</li>
         </ul>
         <p>
-            As an option, the badges can report a third state:
+            {% blocktranslate trimmed %}As an option, the badges can report a third state:
            <strong>late</strong> (when at least one check is running late but has not
-           exceeded its grace time yet).
+           exceeded its grace time yet).{% endblocktranslate %}
         </p>
     </div>
 
     <div class="col-md-4">
-        <h2>Badge Generator</h2>
+        <h2>{% translate "Badge Generator" %}</h2>
         {% csrf_token %}
         <form id="badge-settings-form">
         <div class="form-group">
-            <p>Generate a badge for</p>
+            <p>{% translate "Generate a badge for" %}</p>
 
             <label class="radio-container">
                 <input type="radio" name="target" value="all" autocomplete="off" checked>
                 <span class="radiomark"></span>
-                All checks in the project
+                {% translate "All checks in the project" %}
             </label>
             {% if tags %}
             <label class="radio-container">
                 <input type="radio" name="target" value="tag" autocomplete="off">
                 <span class="radiomark"></span>
-                The checks tagged with this tag:
+                {% translate "The checks tagged with this tag:" %}
             </label>
 
             <select
@@ -58,7 +58,7 @@
             <label class="radio-container">
                 <input type="radio" name="target" value="check" autocomplete="off">
                 <span class="radiomark"></span>
-                A specific check:
+                {% translate "A specific check:" %}
             </label>
 
             <select
@@ -73,7 +73,7 @@
             {% endif %}
         </div>
         <div class="form-group">
-        <p>Badge format</p>
+        <p>{% translate "Badge format" %}</p>
             <label class="radio-container">
                 <input type="radio" name="fmt" value="svg" autocomplete="off" checked>
                 <span class="radiomark"></span> SVG
@@ -88,14 +88,14 @@
             </label>
         </div>
         <div class="form-group">
-            <p>Badge states</p>
+            <p>{% translate "Badge states" %}</p>
             <label class="radio-container">
                 <input type="radio" name="states" value="2" autocomplete="off" checked>
-                <span class="radiomark"></span> Two states (<strong>up</strong>, <strong>down</strong>)
+                <span class="radiomark"></span> {% blocktranslate trimmed %}Two states (<strong>up</strong>, <strong>down</strong>){% endblocktranslate %}
             </label>
             <label class="radio-container">
                 <input type="radio" name="states" value="3" autocomplete="off">
-                <span class="radiomark"></span> Three states (<strong>up</strong>, <strong>late</strong> or <strong>down</strong>)
+                <span class="radiomark"></span> {% blocktranslate trimmed %}Three states (<strong>up</strong>, <strong>late</strong> or <strong>down</strong>){% endblocktranslate %}
             </label>
         </div>
         </form>

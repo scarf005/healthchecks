@@ -1,13 +1,13 @@
 {% extends "base.html" %}
-{% load compress hc_extras static tz %}
+{% load compress hc_extras i18n static tz %}
 
-{% block title %}Account Settings - {{ site_name }}{% endblock %}
+{% block title %}{% translate "Account Settings" %} - {{ site_name }}{% endblock %}
 
 {% block content %}
 <div class="row">
     <div class="col-sm-12">
         <h1 class="settings-title">
-            Settings
+            {% translate "Settings" %}
             <small>{{ request.user.email }}</small>
         </h1>
     </div>
@@ -16,12 +16,12 @@
 <div class="row">
     <div class="col-sm-3">
         <ul class="nav nav-pills nav-stacked">
-            <li><a href="{% url 'hc-profile' %}">Account</a></li>
-            <li><a href="{% url 'hc-appearance' %}">Appearance</a></li>
+            <li><a href="{% url 'hc-profile' %}">{% translate "Account" %}</a></li>
+            <li><a href="{% url 'hc-appearance' %}">{% translate "Appearance" %}</a></li>
             {% if show_pricing %}
-            <li><a href="{% url 'hc-billing' %}">Billing</a></li>
+            <li><a href="{% url 'hc-billing' %}">{% translate "Billing" %}</a></li>
             {% endif %}
-            <li class="active"><a href="{% url 'hc-notifications' %}">Email Reports</a></li>
+            <li class="active"><a href="{% url 'hc-notifications' %}">{% translate "Email Reports" %}</a></li>
         </ul>
     </div>
 
@@ -30,9 +30,9 @@
             <div id="email-reports" class="panel-body settings-block">
                 <form method="post">
                     {% csrf_token %}
-                    <h2>Email Reports</h2>
+                    <h2>{% translate "Email Reports" %}</h2>
 
-                    <p>Periodic email reports:</p>
+                    <p>{% translate "Periodic email reports:" %}</p>
                     <label class="radio-container">
                         <input
                             type="radio"
@@ -40,7 +40,7 @@
                             value="off"
                             {% if profile.reports == "off" %} checked {% endif %}>
                         <span class="radiomark"></span>
-                        Off
+                        {% translate "Off" %}
                     </label>
                     <label class="radio-container">
                         <input
@@ -49,7 +49,7 @@
                             value="daily"
                             {% if profile.reports == "daily" %} checked {% endif %}>
                         <span class="radiomark"></span>
-                        <strong>Daily</strong> between 9:00 and 11:00
+                        {% blocktranslate trimmed %}<strong>Daily</strong> between 9:00 and 11:00{% endblocktranslate %}
                     </label>
                     <label class="radio-container">
                         <input
@@ -58,7 +58,7 @@
                             value="weekly"
                             {% if profile.reports == "weekly" %} checked {% endif %}>
                         <span class="radiomark"></span>
-                        <strong>Weekly</strong> on Mondays
+                        {% blocktranslate trimmed %}<strong>Weekly</strong> on Mondays{% endblocktranslate %}
                     </label>
                     <label class="radio-container">
                         <input
@@ -67,11 +67,11 @@
                             value="monthly"
                             {% if profile.reports == "monthly" %} checked {% endif %}>
                         <span class="radiomark"></span>
-                        <strong>Monthly</strong> on 1st of every month
+                        {% blocktranslate trimmed %}<strong>Monthly</strong> on 1st of every month{% endblocktranslate %}
                     </label>
 
                     <br>
-                    <p>Ongoing reminders if any checks are down:</p>
+                    <p>{% translate "Ongoing reminders if any checks are down:" %}</p>
 
                     <label class="radio-container">
                         <input
@@ -80,7 +80,7 @@
                             value="0"
                             {% if profile.nag_period.total_seconds == 0 %} checked {% endif %}>
                         <span class="radiomark"></span>
-                        Do not remind me
+                        {% translate "Do not remind me" %}
                     </label>
                     <label class="radio-container">
                         <input
@@ -89,7 +89,7 @@
                             value="86400"
                             {% if profile.nag_period.total_seconds == 86400 %} checked {% endif %}>
                         <span class="radiomark"></span>
-                        Remind me <strong>daily</strong>
+                        {% blocktranslate trimmed %}Remind me <strong>daily</strong>{% endblocktranslate %}
                     </label>
                     <label class="radio-container">
                         <input
@@ -98,30 +98,31 @@
                             value="3600"
                             {% if profile.nag_period.total_seconds == 3600 %} checked {% endif %}>
                         <span class="radiomark"></span>
-                        Remind me <strong>hourly</strong>
+                        {% blocktranslate trimmed %}Remind me <strong>hourly</strong>{% endblocktranslate %}
                     </label>
 
                     <br />
                     <p class="text-muted">
-                        {% site_name %} will send reports and ongoing reminders to
-                        <strong>{{ profile.user.email }}</strong>.
+                        {% blocktranslate trimmed with email=profile.user.email %}{{ site_name }} will send reports and ongoing reminders to
+                        <strong>{{ email }}</strong>.{% endblocktranslate %}
                         {% if profile.next_report_date %}
                             {% timezone profile.tz %}
                                 <br />
-                                Next {{ profile.reports }} report date is
-                                {% hc_date profile.next_report_date "longdate" %}.
+                                {% hc_date profile.next_report_date "longdate" as report_date %}
+                                {% blocktranslate trimmed with kind=profile.reports %}Next {{ kind }} report date is
+                                {{ report_date }}.{% endblocktranslate %}
                             {% endtimezone 0%}
                         {% endif %}
                     </p>
                     <br />
                     <button
                         type="submit"
-                        class="btn btn-default pull-right">Save Changes</button>
+                        class="btn btn-default pull-right">{% translate "Save Changes" %}</button>
                 </form>
             </div>
             {% if status == "info" %}
             <div class="panel-footer">
-                Your settings have been updated!
+                {% translate "Your settings have been updated!" %}
             </div>
             {% endif %}
         </div>

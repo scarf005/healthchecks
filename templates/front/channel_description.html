@@ -1,79 +1,80 @@
+{% load i18n %}
 {% if ch.kind == "email" %}
-    Email to <span>{{ ch.email.value }}</span>
+    {% blocktranslate trimmed with value=ch.email.value %}Email to <span>{{ value }}</span>{% endblocktranslate %}
     {% if ch.email.notify_down and not ch.email.notify_up %}
-        (down only)
+        {% translate "(down only)" %}
     {% endif %}
     {% if ch.email.notify_up and not ch.email.notify_down %}
-        (up only)
+        {% translate "(up only)" %}
     {% endif %}
 {% elif ch.kind == "pd" %}
-    PagerDuty account <span>{{ ch.pd.account }}</span>
+    {% blocktranslate trimmed with account=ch.pd.account %}PagerDuty account <span>{{ account }}</span>{% endblocktranslate %}
 {% elif ch.kind == "po" %}
-    Pushover ({{ ch.po_priority }} priority)
+    {% blocktranslate trimmed with priority=ch.po_priority %}Pushover ({{ priority }} priority){% endblocktranslate %}
 {% elif ch.kind == "slack" %}
     Slack
     {% if ch.slack_team %}
-        team <span>{{ ch.slack_team }}</span>,
-        channel <span>{{ ch.slack_channel }}</span>
+        {% blocktranslate trimmed with name=ch.slack_team %}team <span>{{ name }}</span>,{% endblocktranslate %}
+        {% blocktranslate trimmed with name=ch.slack_channel %}channel <span>{{ name }}</span>{% endblocktranslate %}
     {% endif %}
 {% elif ch.kind == "telegram" %}
     Telegram
     {% if ch.telegram.type == "group" %}
-        group <span>{{ ch.telegram.name }}</span>
+        {% blocktranslate trimmed with name=ch.telegram.name %}group <span>{{ name }}</span>{% endblocktranslate %}
     {% elif ch.telegram.type == "private" %}
-        user <span>{{ ch.telegram.name }}</span>
+        {% blocktranslate trimmed with name=ch.telegram.name %}user <span>{{ name }}</span>{% endblocktranslate %}
     {% elif ch.telegram.type == "channel" %}
-        channel <span>{{ ch.telegram.name }}</span>
+        {% blocktranslate trimmed with name=ch.telegram.name %}channel <span>{{ name }}</span>{% endblocktranslate %}
     {% endif %}
 {% elif ch.kind == "sms" %}
-    SMS to <span>{{ ch.phone.value }}</span>
+    {% blocktranslate trimmed with value=ch.phone.value %}SMS to <span>{{ value }}</span>{% endblocktranslate %}
     {% if ch.phone.notify_down and not ch.phone.notify_up %}
-        (down only)
+        {% translate "(down only)" %}
     {% endif %}
     {% if ch.phone.notify_up and not ch.phone.notify_down %}
-        (up only)
+        {% translate "(up only)" %}
     {% endif %}
 {% elif ch.kind == "call" %}
-    Phone call to <span>{{ ch.phone.value }}</span>
+    {% blocktranslate trimmed with value=ch.phone.value %}Phone call to <span>{{ value }}</span>{% endblocktranslate %}
 {% elif ch.kind == "trello" %}
     Trello
-    board <span>{{ ch.trello.board_name }}</span>,
-    list <span>{{ ch.trello.list_name }}</span>
+    {% blocktranslate trimmed with name=ch.trello.board_name %}board <span>{{ name }}</span>,{% endblocktranslate %}
+    {% blocktranslate trimmed with name=ch.trello.list_name %}list <span>{{ name }}</span>{% endblocktranslate %}
 {% elif ch.kind == "matrix" %}
     Matrix <span>{{ ch.value }}</span>
 {% elif ch.kind == "whatsapp" %}
-    WhatsApp to <span>{{ ch.phone.value }}</span>
+    {% blocktranslate trimmed with value=ch.phone.value %}WhatsApp to <span>{{ value }}</span>{% endblocktranslate %}
     {% if ch.phone.notify_down and not ch.phone.notify_up %}
-        (down only)
+        {% translate "(down only)" %}
     {% endif %}
     {% if ch.phone.notify_up and not ch.phone.notify_down %}
-        (up only)
+        {% translate "(up only)" %}
     {% endif %}
 {% elif ch.kind == "zulip" %}
     Zulip
     {% if ch.zulip.mtype == "stream" %}
-    stream <span>{{ ch.zulip.to}}</span>
+    {% blocktranslate trimmed with name=ch.zulip.to %}stream <span>{{ name }}</span>{% endblocktranslate %}
     {% elif ch.zulip.mtype == "private" %}
-    user <span>{{ ch.zulip.to}}</span>
+    {% blocktranslate trimmed with name=ch.zulip.to %}user <span>{{ name }}</span>{% endblocktranslate %}
     {% endif %}
 {% elif ch.kind == "signal" %}
-    Signal to <span>{{ ch.phone.value }}</span>
+    {% blocktranslate trimmed with value=ch.phone.value %}Signal to <span>{{ value }}</span>{% endblocktranslate %}
     {% if ch.phone.notify_down and not ch.phone.notify_up %}
-        (down only)
+        {% translate "(down only)" %}
     {% endif %}
     {% if ch.phone.notify_up and not ch.phone.notify_down %}
-        (up only)
+        {% translate "(up only)" %}
     {% endif %}
 {% elif ch.kind == "ntfy" %}
-    ntfy topic <span>{{ ch.ntfy.topic }}</span>,
+    {% blocktranslate trimmed with topic=ch.ntfy.topic %}ntfy topic <span>{{ topic }}</span>,{% endblocktranslate %}
     {{ ch.ntfy.priority_display }}
 {% elif ch.kind == "group" %}
-    Group,
+    {% translate "Group" %},
     {% with ch.group_channels.count as num_members %}
-    {{ num_members }} member{{ num_members|pluralize}}
+    {% blocktranslate trimmed count counter=num_members %}{{ counter }} member{% plural %}{{ counter }} members{% endblocktranslate %}
     {% endwith %}
 {% elif ch.kind == "github" %}
-    GitHub repo <span>{{ ch.github.repo }}</span>
+    {% blocktranslate trimmed with repo=ch.github.repo %}GitHub repo <span>{{ repo }}</span>{% endblocktranslate %}
 {% elif ch.kind == "gotify" and ch.gotify.priority_display %}
     Gotify, {{ ch.gotify.priority_display }}
 {% else %}

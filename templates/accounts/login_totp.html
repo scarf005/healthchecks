@@ -1,15 +1,15 @@
 {% extends "base.html" %}
-{% load compress static hc_extras %}
+{% load compress static hc_extras i18n %}
 
 {% block content %}
 
 <div class="row">
 <form class="col-sm-6 col-sm-offset-3" method="post">
-    <h1>Two-factor Authentication</h1>
+    <h1>{% translate "Two-factor Authentication" %}</h1>
     {% csrf_token %}
 
     <p>
-        Please enter the six-digit code from your authenticator app.
+        {% translate "Please enter the six-digit code from your authenticator app." %}
     </p>
 
     <div class="form-group {{ form.code.css_classes }}">
@@ -18,8 +18,8 @@
             type="text"
             name="code"
             pattern="[0-9]{6}"
-            title="6-digit code"
-            placeholder="6-digit code"
+            title="{% translate "6-digit code" %}"
+            placeholder="{% translate "6-digit code" %}"
             data-auto-submit="1"
             class="form-control input-lg"
             required
@@ -37,7 +37,7 @@
             class="btn btn-primary"
             type="submit"
             name=""
-            value="Continue">
+            value="{% translate "Continue" %}">
     </div>
 </form>
 </div>

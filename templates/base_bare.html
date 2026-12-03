@@ -1,5 +1,5 @@
-<!DOCTYPE html>{% load compress static hc_extras %}
-<html lang="en">
+<!DOCTYPE html>{% load compress static hc_extras i18n %}
+<html lang="{{ LANGUAGE_CODE|default:'en' }}">
 <head>
     <meta charset="utf-8">
     <title>{% block title %}{{ site_name }}{% endblock %}</title>

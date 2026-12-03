@@ -1,15 +1,16 @@
 {% extends "base.html" %}
+{% load i18n %}
 
 {% block content %}
 <div class="row">
     <div class="col-sm-6 col-sm-offset-3">
         <div class="hc-dialog">
-            <h1>One Last Step&hellip;</h1>
+            <h1>{% translate "One Last Step&hellip;" %}</h1>
             <br />
             <p>
-                We've sent a log in link to <strong>{{ email }}</strong>.
+                {% blocktranslate trimmed %}We've sent a log in link to <strong>{{ email }}</strong>.
                 To finalize the email address change, please log
-                in using that link.
+                in using that link.{% endblocktranslate %}
             </p>
         </div>
     </div>

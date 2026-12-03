@@ -1,16 +1,16 @@
 {% extends "base.html" %}
-{% load hc_extras %}
+{% load hc_extras i18n %}
 
 {% block content %}
 <div class="row">
     <div class="col-sm-6 col-sm-offset-3">
         <div class="hc-dialog">
-            <h1>Email Address Verified!</h1>
+            <h1>{% translate "Email Address Verified!" %}</h1>
             <div class="dialog-body">
                 <p>
-                    Success! You have verified this email
+                    {% blocktranslate trimmed %}Success! You have verified this email
                     address, and it will now receive
-                    {{ site_name }} notifications.
+                    {{ site_name }} notifications.{% endblocktranslate %}
                 </p>
             </div>
         </div>

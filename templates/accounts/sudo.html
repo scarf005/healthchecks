@@ -1,14 +1,15 @@
 {% extends "base.html" %}
+{% load i18n %}
 
 {% block content %}
 <div class="row">
     <div class="col-sm-6 col-sm-offset-3">
         <div class="hc-dialog">
-            <h1>Enter a Confirmation Code</h1>
+            <h1>{% translate "Enter a Confirmation Code" %}</h1>
             <br />
             <p>
-                We have sent a confirmation code to your email
-                address. Please enter it below to continue:
+                {% translate "We have sent a confirmation code to your email
+                address. Please enter it below to continue:" %}
             </p>
 
             <form method="POST">
@@ -25,7 +26,7 @@
 
                     {% if wrong_code %}
                     <div class="help-block">
-                        Not a valid code. Did you type it in correctly?
+                        {% translate "Not a valid code. Did you type it in correctly?" %}
                     </div>
                     {% endif %}
                 </div>
@@ -33,7 +34,7 @@
                 <button
                     class="btn btn-lg btn-primary btn-block"
                     type="submit">
-                    Continue
+                    {% translate "Continue" %}
                 </button>
 
             </form>

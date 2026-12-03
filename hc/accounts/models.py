@@ -110,6 +110,8 @@ class Profile(models.Model):
     theme = models.CharField(max_length=10, null=True, blank=True)
     # "default" (Jan 15, 2025) or "iso" (2025-01-15)
     date_format = models.CharField(max_length=10, default="default")
+    # Language code from settings.LANGUAGES, or "" to use the browser language
+    language = models.CharField(max_length=10, default="", blank=True)
 
     totp = models.CharField(max_length=32, null=True, blank=True)
     totp_created = models.DateTimeField(null=True, blank=True)

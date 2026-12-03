@@ -1,4 +1,4 @@
-{% load hc_extras tz %}
+{% load hc_extras tz i18n %}
 {% timezone tz %}
 <table id="downtimes" class="table">
     {% for d in downtimes %}
@@ -8,10 +8,10 @@
             {% if d.no_data %}
                 –
             {% elif d.count %}
-                {{ d.count }} downtime{{ d.count|pluralize }}, {{ d.duration|hc_approx_duration }} total
-                <span class="uptime">{{ d.monthly_uptime|pct }}% uptime</span>
+                {% blocktranslate trimmed count counter=d.count with total=d.duration|hc_approx_duration %}{{ counter }} downtime, {{ total }} total{% plural %}{{ counter }} downtimes, {{ total }} total{% endblocktranslate %}
+                <span class="uptime">{% blocktranslate trimmed with uptime=d.monthly_uptime|pct %}{{ uptime }}% uptime{% endblocktranslate %}</span>
             {% else %}
-                All good!
+                {% translate "All good!" %}
             {% endif %}
         </td>
     </tr>

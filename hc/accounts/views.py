@@ -9,6 +9,7 @@ from uuid import UUID, uuid4
 import pyotp
 import segno
 from django.conf import settings
+from django.utils import translation
 from django.contrib import messages
 from django.contrib.auth import authenticate, update_session_auth_hash
 from django.contrib.auth import login as auth_login
@@ -936,10 +937,19 @@ def appearance(request: AuthenticatedHttpRequest) -> HttpResponse:
     if request.method == "POST":
         theme = request.POST.get("theme", profile.theme or "")
         date_format = request.POST.get("date_format", profile.date_format)
-        if theme in ("", "dark", "system") and date_format in ("default", "iso"):
+        language = request.POST.get("language", profile.language)
+        if (
+            theme in ("", "dark", "system")
+            and date_format in ("default", "iso")
+            and language in ("", *dict(settings.LANGUAGES))
+        ):
             profile.theme = theme
             profile.date_format = date_format
+            profile.language = language
             profile.save()
+            translation.activate(
+                language or translation.get_language_from_request(request)
+            )
             ctx["status"] = "info"
 
     return render(request, "accounts/appearance.html", ctx)

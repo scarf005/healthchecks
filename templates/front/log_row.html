@@ -1,23 +1,23 @@
-{% load hc_extras %}{% if event.n %}
+{% load hc_extras i18n %}{% if event.n %}
 <tr class="ok" data-dt="{{ event.created|timestamp }}">
 <td>{{ event.n }}</td>
 <td></td>
 <td></td>
 <td>
-{% if event.kind == "ign" %}<span class="label label-ign">Ignored</span>
-{% elif event.exitstatus %}<span class="label label-danger">Status {{ event.exitstatus }}</span>
-{% elif event.kind == "fail" %}<span class="label label-danger">Failure</span>
-{% elif event.kind == "start" %}<span class="label label-start">Started</span>
-{% elif event.kind == "log" %}<span class="label label-log">Log</span>
-{% else %}<span class="label label-success">OK</span>
+{% if event.kind == "ign" %}<span class="label label-ign">{% translate "Ignored" %}</span>
+{% elif event.exitstatus %}<span class="label label-danger">{% blocktranslate trimmed with status=event.exitstatus %}Status {{ status }}{% endblocktranslate %}</span>
+{% elif event.kind == "fail" %}<span class="label label-danger">{% translate "Failure" %}</span>
+{% elif event.kind == "start" %}<span class="label label-start">{% translate "Started" %}</span>
+{% elif event.kind == "log" %}<span class="label label-log">{% translate "Log" %}</span>
+{% else %}<span class="label label-success">{% translate "OK" %}</span>
 {% endif %}
 </td>
 <td>
 {% if event.duration %}<div class="duration"><span class="ic-timer"></span> {{ event.duration|hms }}</div>{% endif %}
 {% if event.rid %}<span class="label rid">{{ event.rid|first5 }}</span> {% endif %}
 {% if event.scheme == "email" %}{{ event.ua }}{% else %}
-{{ event.scheme|upper }} {{ event.method }}{% if event.remote_addr %} from {{ event.remote_addr }}{% endif %}
-<code>{% if event.body_raw_preview %}- {{ event.body_raw_preview|decode }}{% elif event.object_size %}- {{ event.object_size }} byte body{% endif %}{% if event.ua %} - {{ event.ua|truncatechars:80 }}{% endif %}</code>
+{{ event.scheme|upper }} {{ event.method }}{% if event.remote_addr %} {% blocktranslate trimmed with addr=event.remote_addr %}from {{ addr }}{% endblocktranslate %}{% endif %}
+<code>{% if event.body_raw_preview %}- {{ event.body_raw_preview|decode }}{% elif event.object_size %}{% blocktranslate trimmed with size=event.object_size %}- {{ size }} byte body{% endblocktranslate %}{% endif %}{% if event.ua %} - {{ event.ua|truncatechars:80 }}{% endif %}</code>
 {% endif %}
 </td>
 </tr>
@@ -30,7 +30,7 @@
 <tr class="flip" data-dt="{{ event.created|timestamp }}">
     <td></td><td></td><td></td>
     <td colspan="2">
-        Status: <strong>{{ event.old_status }} ➔ {{ event.new_status }}</strong>.
+        {% blocktranslate trimmed with old=event.old_status new=event.new_status %}Status: <strong>{{ old }} ➔ {{ new }}</strong>.{% endblocktranslate %}
     </td>
 </tr>
 {% endif %}

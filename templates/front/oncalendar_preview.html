@@ -1,17 +1,17 @@
-{% load humanize tz %}
+{% load humanize tz i18n %}
 
 {% if bad_schedule %}
-<p id="invalid-oncalendar-arguments">Invalid OnCalendar expression.</p>
+<p id="invalid-oncalendar-arguments">{% translate "Invalid OnCalendar expression." %}</p>
 {% elif bad_tz %}
-<p id="invalid-oncalendar-arguments">Invalid timezone.</p>
+<p id="invalid-oncalendar-arguments">{% translate "Invalid timezone." %}</p>
 {% else %}
 <table class="table">
-    <tr><th id="oncalendar-preview-title" colspan="2">Expected Ping Dates</th></tr>
+    <tr><th id="oncalendar-preview-title" colspan="2">{% translate "Expected Ping Dates" %}</th></tr>
     {% for d in dates %}
     <tr>
         <td>
             {% if forloop.first %}
-            Next elapse:
+            {% translate "Next elapse:" %}
             {% else %}
             #{{ forloop.counter }}:
             {% endif %}
@@ -24,7 +24,7 @@
     </tr>
     {% if tz != 'UTC' %}
     <tr class="in-utc">
-        <td>(in UTC):</td>
+        <td>{% translate "(in UTC):" %}</td>
         <td><code>{{ d|date:"D Y-m-d H:i:s T" }}</code></td>
     </tr>
     {% endif %}
