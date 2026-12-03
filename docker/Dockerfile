@@ -16,6 +16,9 @@ RUN pip wheel --wheel-dir /wheels apprise gunicorn mysqlclient minio==7.2.20 "ps
 
 COPY . /opt/healthchecks/
 RUN \
+    apt-get install -y gettext && \
+    msgfmt -o /opt/healthchecks/locale/ko/LC_MESSAGES/django.mo /opt/healthchecks/locale/ko/LC_MESSAGES/django.po
+RUN \
     rm -rf /opt/healthchecks/.git && \
     rm -rf /opt/healthchecks/.github && \
     rm -rf /opt/healthchecks/stuff && \
